@@ -32,16 +32,16 @@ const mock=`(()=>{const store=(${SEED})(); window.__store=store;
     chk(fz.n1===1&&fz.n2===1,'Nachfassen 1/2 falsch: '+fz.ids); chk(fz.f7===0,'Person mit 2 Nachfassen bekommt Entwurf'); chk(fz.wv===1,'Wiedervorlage fehlt'); chk(fz.wl===1,'Weiterleitung fehlt'); chk(fz.maxNr<=2,'nachfass_nr > 2');
     chk(fz.words.every(w=>w>=40&&w<=90),'Nachfassen 1 nicht 40-90 Wörter: '+fz.words); chk(fz.anrede,'Anrede nicht "Sehr geehrte"'); chk(fz.gruss,'Gruß/Team 3 fehlt'); chk(fz.f10Plan&&!fz.f10Due0,'Zeitraffer-Vorprüfung (Erstmail vor 1 Tag noch nicht fällig)');
     chk(fz.f10Due7,'Zeitraffer +7: Nachfassen nicht fällig'); chk(fz.today7,'Zeitraffer wirkt nicht in Simulation'); chk(fz.todayEcht,'Echt-Modus sieht Zeitraffer'); chk(fz.refTxt,'Weiterleitungstext'); chk(fz.wvTxt,'Wiedervorlagetext'); chk(fz.n2Txt,'2. Nachfassen ohne "nicht wieder"'); chk(fz.test,'Adresse nicht .test');
-    /* Benachrichtigungen: Glocke zeigt Anzahl, Panel öffnet, "Alle gelesen" leert */
-    await p.evaluate(()=>{ try{ localStorage.removeItem("lr-seen-sim") }catch(e){} MODE="sim"; ZR=0; location.hash="#heute"; render() }); await p.waitForTimeout(150);
-    const n0=await p.evaluate(()=>({n:window.NF?window.NF.neu.length:-1,vis:!$("#bell-n").hidden,txt:$("#bell-n").textContent}));
-    chk(n0.n>0&&n0.vis,'Glocke zeigt nichts Neues: '+JSON.stringify(n0));
+    /* Benachrichtigungen: in Simulation keine Glocke; im Echt-Modus Panel öffnet und schließt */
+    await p.evaluate(()=>{ MODE="sim"; ZR=0; location.hash="#heute"; render() }); await p.waitForTimeout(120);
+    chk(await p.evaluate(()=>$(".bellw").hidden&&window.NF.items.length===0),'Glocke in Simulation sichtbar');
+    await p.evaluate(()=>{ try{ localStorage.removeItem("lr-seen-echt") }catch(e){} MODE="echt"; render() }); await p.waitForTimeout(120);
+    chk(await p.evaluate(()=>!$(".bellw").hidden),'Glocke im Echt-Modus fehlt');
     await p.click("#bell"); await p.waitForTimeout(100);
-    chk(await p.evaluate(()=>!$("#notif").hidden&&$("#notif").querySelectorAll(".nf-i").length>0),'Panel leer oder zu');
-    if(shots) await p.screenshot({path:`${out}/${name}-sim-benachrichtigungen.png`});
-    await p.click("[data-nfall]"); await p.waitForTimeout(100);
-    chk(await p.evaluate(()=>$("#bell-n").hidden&&window.NF.neu.length===0),'Alle gelesen leert nicht');
+    chk(await p.evaluate(()=>!$("#notif").hidden),'Panel öffnet nicht');
+    if(shots) await p.screenshot({path:`${out}/${name}-echt-benachrichtigungen.png`});
     await p.keyboard.press("Escape"); chk(await p.evaluate(()=>$("#notif").hidden),'Escape schließt nicht');
+    await p.evaluate(()=>{ MODE="sim"; render() });
     /* Bilder: Postausgang-Reiter, Einstellungen und Banner mit Zeitraffer +14; danach Knopf "Zurück zur echten Zeit" */
     await p.evaluate(()=>{ ZR=14; PA.tab="geplant"; location.hash="#postausgang"; render() }); await p.waitForTimeout(150);
     chk(await p.evaluate(()=>!$("#simbar").hidden&&/Zeitraffer/.test($("#simbar").textContent)&&/Folgemails geplant/.test($("#view").textContent)&&document.querySelectorAll("#view .msg").length>=5),'Reiter Folgemails geplant / Banner fehlt');
