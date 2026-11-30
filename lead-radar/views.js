@@ -276,6 +276,7 @@ function render(){ compute(); const TT=TITEL(), v=TT[VIEW]?VIEW:"heute";
   if(HR.timer) heroStop();
   $("#view").innerHTML={heute:vHeute,dashboard:vDashboard,wochenrunde:vWochenrunde,zielfirmen:vZielfirmen,shortlist:vShortlist,funnel:vFunnel,postausgang:vPostausgang,einstellungen:vEinstellungen}[v]();
   if(v==="dashboard") heroInit();
+  notifUpdate();
   if(keep){ const el=document.getElementById(keep); if(el){ el.focus(); try{ el.setSelectionRange(pos,pos) }catch(e){} } }
   if(DLG&&$("#dlg").open&&DLG.t!=="neu"&&DLG.t!=="ich"){ const sc=$("#dlg .dbody"), top=sc?sc.scrollTop:0; $("#dlg-c").innerHTML=dlgHtml(); const sc2=$("#dlg .dbody"); if(sc2) sc2.scrollTop=top } }
 function route(){ VIEW=location.hash.slice(1)||"heute"; if(!TITEL()[VIEW]) VIEW="heute"; render(); window.scrollTo(0,0) }

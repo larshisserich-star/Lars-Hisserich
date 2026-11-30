@@ -165,6 +165,16 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600}
 .rd .btn{background:#262626;color:#f2f2f2;border-color:#4a4a4a;border-radius:999px}.rd .btn.pri{background:#8fbbe8;color:#0b0b0b;border-color:#8fbbe8;font-weight:700;padding-left:18px;padding-right:18px}.rd .muted{color:#b8b8b8}
 .rd-bd text{fill:#dfe6ee;font-size:11px;font-weight:700}.rd-n{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1.2px solid #8fbbe8;color:#dfe6ee;font-size:11px;font-weight:700;margin-right:6px}.rd-na{border-color:#b8b8b8}.rd-leg span.rd-n{display:inline-flex;width:20px;font-size:11px;color:#dfe6ee;margin-right:8px}.rd-rings li{display:flex;align-items:center}
 .rd .chip{background:#262626;color:#e6e6e6;border-color:#4a4a4a}
+.bellw{position:relative;margin-left:auto}.bellw+.avatar{margin-left:12px}.lang+.bellw{margin-left:12px}
+.bell{position:relative;width:40px;height:40px;border-radius:50%;border:1px solid #555;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}.bell:hover{border-color:#fff}
+.bell .i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+.bell-n{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--warn);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #212121}
+.notif{position:absolute;right:0;top:50px;width:min(420px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.28);z-index:50}
+.nf-top{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card)}
+.nf-h{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:12px 14px 4px;font-weight:700}
+.nf-i{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--quiet);background:transparent;color:inherit;padding:10px 14px 10px 30px;cursor:pointer;position:relative;font:inherit;font-size:13px}.nf-i:hover,.nf-i:focus-visible{background:var(--quiet)}
+.nf-i b{display:block}.nf-new b{font-weight:700}.nf-i:not(.nf-new) b{font-weight:500}.nf-dot{position:absolute;left:12px;top:11px;color:var(--warn);font-size:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 
 <div class="app">
@@ -176,6 +186,7 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600}
     <div class="topbar"><div class="crumbs"><span class="c1">JLU Gießen / </span>Lead-Radar / <b id="crumb"></b></div>
       <div class="lang mode" role="group" aria-label="Modus / Mode"><button type="button" data-mode="echt">Echt</button><button type="button" data-mode="sim">Simulation</button></div>
       <div class="lang" role="group" aria-label="Sprache / Language"><button type="button" data-lang="de">DE</button><button type="button" data-lang="en">EN</button></div>
+      <span class="bellw"><button type="button" class="bell" id="bell" aria-expanded="false" aria-controls="notif" aria-label="Benachrichtigungen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0112 0v6l2 2H4z"/><path d="M10 21h4"/></svg><span class="bell-n" id="bell-n" hidden>0</span></button><div class="notif" id="notif" role="region" aria-label="Benachrichtigungen" hidden></div></span>
       <button type="button" class="avatar" id="avatar" data-act="ich">?</button></div>
     <div class="simbar" id="simbar" role="status" hidden></div>
     <main class="content">
@@ -193,5 +204,6 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600}
 <script src="config.js"></script>
 <script src="core.js"></script>
 <script src="radar.js"></script>
+<script src="notif.js"></script>
 <script src="views.js"></script>
 <script src="events.js"></script>
