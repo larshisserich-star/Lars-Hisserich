@@ -6,8 +6,7 @@ const L=(de,en)=>LANG==="en"?en:de;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>/^https:\/\//i.test(String(u||""))?String(u):null;
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-let ZR=0; const zrOff=()=>MODE==="sim"?ZR:0;   /* Zeitraffer: nur im Simulationsmodus, Standard 0 (aus) */
-const realToday=()=>iso(new Date()); const today=()=>plus(0); const plus=n=>{const d=new Date(); d.setDate(d.getDate()+n+zrOff()); return iso(d)};
+const today=()=>plus(0); const plus=n=>{const d=new Date(); d.setDate(d.getDate()+n); return iso(d)};
 const addDays=(s,n)=>{ const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||""); if(!m) return ""; const d=new Date(+m[1],+m[2]-1,+m[3]); d.setDate(d.getDate()+n); return iso(d) };
 const fmtD=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||""); if(!m) return s||""; return LANG==="en"?new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):`${m[3]}.${m[2]}.${m[1]}`};
 const pkt=n=>{const s=(Math.round(n*100)/100).toFixed(2); return LANG==="en"?s:s.replace(".",",")};
@@ -236,7 +235,7 @@ async function simReset(){ const chunk=async(items,fn)=>{ const ok=[]; for(let i
   const dF=await chunk(FR.filter(f=>"sim" in f),async f=>{ const o={...f}; delete o.sim; const ok=await put("firmen/"+f.id,o); if(ok) delete f.sim; return ok });
   const lsOk=Object.keys(LS).length?await del("lernen/stand"):true; if(lsOk) LS={};
   const sN=new Set(dN),sT=new Set(dT),sP=new Set(dP),sX=new Set(dX); NR=NR.filter(x=>!sN.has(x)); TK=TK.filter(x=>!sT.has(x)); PROT=PROT.filter(x=>!sP.has(x)); TRN=TRN.filter(x=>!sX.has(x));
-  tot.n=dN.length+dT.length+dP.length+dX.length+dF.length; ZR=0; await put("einstellungen/zeitraffer",{tage:0,seit:realToday(),von:ICH||""}); lernReset(); render();
+  tot.n=dN.length+dT.length+dP.length+dX.length+dF.length; lernReset(); render();
   const all=NR.some(m=>m.sim)||TK.some(t=>t.sim)||PROT.some(x=>x.sim)||TRN.length||FR.some(f=>"sim" in f)||!lsOk;
   toast(all?L("Nicht alles ließ sich löschen. Bitte noch einmal versuchen.","Not everything could be deleted. Please try again."):L("Simulation zurückgesetzt","Simulation reset")) }
 async function request(f){ if(D[f.id]||(Q[f.id]&&!Q[f.id].erledigt)) return; const a={firma_id:f.id,firma:f.name,angefordert:today(),von:ICH||"",herkunft:f.status==="shortlist"?"shortlist":"klick"}; if(await put("auftraege/"+f.id,a)) Q[f.id]=a }

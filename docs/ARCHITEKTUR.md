@@ -42,7 +42,6 @@ Die Läufe lesen/schreiben die Datenbank mit dem Tool `ArtifactData`. Nach Ände
 - `training/<id>`: kompakte Trainingskontakte der Massen-Simulation mit **generierten Firmen** {sim:true, datum, branche, region, groesse(`klein|mittel|gross`), bereich, variante, experiment_id, merkmale, qualitaet{punkte}, ergebnis(`keine|absage|spaeter|rueckfrage|interesse|termin`)}.
 - `lernen/stand`: {aktualisiert, regeln[{text,belege,seit}], hinweise_entwurf (Text für die nächsten Entwürfe), experimente[{id,frage,A,B,n_A,pos_A,n_B,pos_B,status(läuft|entschieden),ergebnis}], wochenbericht}.
 - `lernen/wissen` {quelle, stand, fakten[{thema,text,url}], offene_fragen[{thema,frage,anzahl}]}: Fakten der Professurseite für Antworten auf Rückfragen (nur der Lauf schreibt).
-- `einstellungen/zeitraffer` {tage (0 = aus), seit, von}: nur Simulation, Standard aus; `today()`/`plus()` rechnen nur bei `MODE==="sim"` mit +ZR. Nie in `einstellungen/automatik`.
 - `ansprechpartner[]`: optional `verwiesen_von`, `quelle:"generiert"` (Simulation). Protokoll-Art `folgemail`.
 - Folgemails: `geplant()` in core.js (Regeln in `docs/PLAN-feedback-zyklus.md`, Werte in `config.js` → `FOLGE`); fällige erscheinen über `outbox()` als virtuelle Entwürfe.
 - `einstellungen/team` {namen[]}, `einstellungen/automatik` (Standardwerte in `config.js` → `A_DEF`).

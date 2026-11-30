@@ -5,7 +5,7 @@ const NOTIF_ART={folgemail:["Folgemail","Follow-up"],nachfass:["Nachfassen","Fol
 const nSeenKey=()=>"lr-seen-"+(MODE==="sim"?"sim":"echt");
 function nSeen(){ try{ return new Set(JSON.parse(localStorage.getItem(nSeenKey())||"[]")) }catch(e){ return new Set() } }
 function nSave(s){ try{ localStorage.setItem(nSeenKey(),JSON.stringify([...s].slice(-600))) }catch(e){} }
-function notifItems(){ const out=[], td=today(); if(MODE==="sim") return out; /* Simulation meldet nichts: generierte Antworten sind keine echten Nachrichten */
+function notifItems(){ const out=[], td=today();
   N.filter(m=>m.richtung==="ein"&&m.status==="eingang").sort((a,b)=>String(b.erstellt_am||"").localeCompare(String(a.erstellt_am||""))).forEach(m=>{
     const er=NOTIF_ERG[m.ergebnis]; out.push({id:"in|"+m.id,kind:"in",datum:m.erstellt_am||"",fid:m.firma_id,
       titel:L("Neue Antwort","New reply")+": "+(m.person||"")+" · "+(m.firma||""),text:(er?L(er[0],er[1]):"")+(m.generiert?" · "+L("generiert","generated"):"")}) });
@@ -16,7 +16,7 @@ function notifItems(){ const out=[], td=today(); if(MODE==="sim") return out; /*
       titel:L("Neues Signal","New signal")+(s.firma?": "+s.firma:""),text:String(s.text||"").slice(0,140)}));
   return out }
 const N_KIND={in:["Antworten","Replies"],gp:["Folgemails fällig","Follow-ups due"],sg:["Signale","Signals"]};
-function notifUpdate(){ const b=$("#bell"); if(!b||!loaded) return; $(".bellw").hidden=MODE==="sim"; if(MODE==="sim"){ $("#notif").hidden=true; window.NF={items:[],neu:[]}; return } const seen=nSeen(), items=notifItems(), neu=items.filter(i=>!seen.has(i.id)); window.NF={items,neu};
+function notifUpdate(){ const b=$("#bell"); if(!b||!loaded) return; const seen=nSeen(), items=notifItems(), neu=items.filter(i=>!seen.has(i.id)); window.NF={items,neu};
   const n=neu.length, bd=$("#bell-n"); bd.textContent=n>9?"9+":String(n); bd.hidden=!n;
   b.setAttribute("aria-label",n?L(`Benachrichtigungen: ${n} neu`,`Notifications: ${n} new`):L("Benachrichtigungen: nichts Neues","Notifications: nothing new"));
   if(!$("#notif").hidden) notifPanel() }
