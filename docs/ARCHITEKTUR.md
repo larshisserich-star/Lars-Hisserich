@@ -15,6 +15,7 @@ Professur in allen Texten: **„Professur für Vertriebsmanagement“** (EN „C
 | `core.js` | Hilfsfunktionen, Zustand, Punktzahl, Signale, Wochenrunde, Vorlagen für Entwürfe, Speichern, KI-Aufrufe, Lernen | Logik ändern |
 | `notif.js` | Benachrichtigungen (Glocke): neue Antworten, fällige Folgemails, Signale; „gelesen“ nur im Browser | Glocke ändern |
 | `radar.js` | Dashboard-Radar (interaktive Grafik, Filter, Rundgang) | Radar ändern |
+| `forschung.js` + `forschung.css` | Seite „Forschung“: Forschungs-Radar und Branchenkarten aus Dokument `forschung/branchen` (nur lesen) | Seite Forschung ändern |
 | `views.js` | Alle Ansichten und Dialoge, `render()` | Inhalt einer Seite ändern |
 | `events.js` | Klicks, Eingaben, Laden, Start | neue Knöpfe / Aktionen |
 | `tests/smoke.js` + `tests/seed.js` | Rauchtest mit Schein-Datenbank: `node lead-radar/tests/smoke.js --shots` | nach jeder Änderung |
@@ -23,7 +24,7 @@ Alle Skripte sind klassische `<script>`-Dateien im selben globalen Bereich (kein
 Sprache: alle Texte über `L("deutsch","english")`; Werte aus der Datenbank sind deutsch gespeichert, `lbl()` übersetzt.
 
 ## Veröffentlichen
-Artifact-Tool: `file_path` = `lead-radar/index.html`, `url` = Live-URL, `files` = `{"config.js": "lead-radar/config.js", "core.js": …, "radar.js": …, "notif.js": …, "views.js": …, "events.js": …, "mail.css": "lead-radar/mail.css", "ios.css": "lead-radar/ios.css", "dash.css": "lead-radar/dash.css", "sim.css": "lead-radar/sim.css"}`. Fähigkeiten nicht angeben (bleiben erhalten).
+Artifact-Tool: `file_path` = `lead-radar/index.html`, `url` = Live-URL, `files` = `{"config.js": "lead-radar/config.js", "core.js": …, "radar.js": …, "notif.js": …, "views.js": …, "events.js": …, "forschung.js": "lead-radar/forschung.js", "baukasten.js": …, "mail.css": "lead-radar/mail.css", "ios.css": "lead-radar/ios.css", "dash.css": "lead-radar/dash.css", "sim.css": "lead-radar/sim.css", "forschung.css": "lead-radar/forschung.css", "baukasten.css": …}`. Fähigkeiten nicht angeben (bleiben erhalten).
 
 ## Automatik (geplante Aufgaben in Claude, Umgebung „Default“, freies Internet)
 | Aufgabe | ID | Zeit | Modell | Anweisung im Repo |
@@ -48,6 +49,7 @@ Die Läufe lesen/schreiben die Datenbank mit dem Tool `ArtifactData`. Nach Ände
 - `lernen/wissen` {quelle, stand, fakten[{thema,text,url}], offene_fragen[{thema,frage,anzahl}]}: Fakten der Professurseite für Antworten auf Rückfragen (nur der Lauf schreibt).
 - `ansprechpartner[]`: optional `verwiesen_von`, `quelle:"generiert"` (Simulation). Protokoll-Art `folgemail`.
 - Folgemails: `geplant()` in core.js (Regeln in `docs/PLAN-feedback-zyklus.md`, Werte in `config.js` → `FOLGE`); fällige erscheinen über `outbox()` als virtuelle Entwürfe.
+- `forschung/branchen`: {quelle_publikationen, quelle_projekte, stand, branchen{<Branche>:{suche, pub_je_jahr, anteil_pro_tausend, trend_menge_pct, trend_anteil_pct, letzte3, davor3, eu_projekte_je_jahr, eu_mio_eur_je_jahr, eu_trend_anteil_pct, eu_letzte3, eu_davor3}}} (OpenAlex, CORDIS; Seite liest nur).
 - `einstellungen/team` {namen[]}, `einstellungen/automatik` (Standardwerte in `config.js` → `A_DEF`).
 
 ## Lernen (in core.js, Formel-Parameter in config.js → LERNEN)

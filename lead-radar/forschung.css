@@ -1,1 +1,34 @@
-/* forschung.css */
+/* forschung.css – Seite „Forschung“. Farben nur über Tokens aus index.html; kein Grün. */
+.fo{display:grid;gap:18px}
+.fo .tafel h2{font-size:20px}.fo-card h3{font-size:17px;margin:0}
+.fo-load{padding:20px 4px}
+.fo-rd .thead p{max-width:720px}.fo-rd .chip{margin-left:6px;background:#262626;color:#f2f2f2;border-color:#4a4a4a}
+.fo-rdbody{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:24px;align-items:start;padding:18px 24px}
+@media(max-width:860px){.fo-rdbody{grid-template-columns:1fr;padding:12px;gap:14px}}
+.fo-svg,.fo-radar{width:100%;height:auto;display:block}.fo-radar{max-width:720px;margin:0 auto}
+.fo-g{stroke:#3a3a3a;stroke-width:1;stroke-dasharray:2 5}.fo-ax0{stroke:#8a8a8a;stroke-width:1.2}
+.fo-stable{fill:#ffffff;opacity:.05}
+.fo-lb{fill:#c4ccd6;font-size:12px}.fo-ttl{fill:#dfe6ee;font-size:13px;font-weight:600}.fo-q{fill:#9aa4b0;font-size:11.5px}
+.fo-n{fill:#0b0b0b;font-size:12px;font-weight:800}
+.fo-d{stroke:#161616;stroke-width:1.5}.fo-d-hoch{fill:#8fbbe8}.fo-d-mittel{fill:#e8e8e8}.fo-d-niedrig{fill:#f0a35e}
+.fo-list{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.fo-list li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;border:1px solid #3a3a3a;border-radius:12px;padding:12px;background:rgba(0,0,0,.3)}
+.fo-no{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#8fbbe8;color:#0b0b0b;font-weight:800;font-size:13px}
+.fo-tr{display:flex;flex-wrap:wrap;gap:2px 14px;color:#b8b8b8;font-size:13px;margin:4px 0}
+.fo-keys{color:#b8b8b8;font-size:13px;padding:0 24px 18px;margin:0}
+.fo-rd .chip.fo-lv{background:transparent;color:#f2f2f2;border-color:#6a6a6a;margin-left:4px}
+.fo-rd .chip.fo-hoch{border-color:#8fbbe8;color:#8fbbe8}.fo-rd .chip.fo-niedrig{border-color:#f0a35e;color:#f0a35e;border-style:dashed}
+.chip.fo-hoch{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.chip.fo-niedrig{border-color:var(--warn);color:var(--warn);background:var(--warn-soft);border-style:dashed}
+.fo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.fo-card .thead p{font-size:13px}
+.fo-line{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}.fo-pt{fill:var(--accent)}
+.fo-bar{fill:var(--muted);opacity:.45}.fo-base{stroke:var(--line);stroke-width:1}.fo-ax{fill:var(--muted);font-size:11px}
+.fo-leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin:2px 0 10px}
+.fo-k{display:inline-block;vertical-align:middle;margin-right:5px}.fo-kl{width:16px;height:0;border-top:3px solid var(--accent)}.fo-kb{width:10px;height:10px;background:var(--muted);opacity:.55;border-radius:2px}
+.fo-nums{margin:0 0 10px;display:grid;gap:8px}.fo-nums dt{font-size:12px;color:var(--muted)}.fo-nums dd{margin:0;font-size:14px}.fo-nums small{color:var(--muted)}
+.fo-suche{margin:6px 0 12px}.fo-suche code{display:block;margin-top:6px;font-size:12px;white-space:normal;word-break:break-word;background:var(--surface);border-radius:8px;padding:8px}
+.fo-fl{text-decoration:none}
+.fo-not ul{margin:0 0 10px;padding-left:20px;display:grid;gap:6px}
+.fo-not .thead h2 .i{width:20px;height:20px;vertical-align:-3px}
+@media(max-width:600px){.fo-lb{font-size:20px}.fo-ttl{font-size:21px}.fo-q{font-size:18px}.fo-n{font-size:17px}.fo-keys{padding:0 14px 14px}.fo-rd .thead{padding:16px 14px}}
