@@ -27,10 +27,11 @@ const mock=`(()=>{const store=(${SEED})(); window.__store=store;
     await p.evaluate(()=>{ location.hash='#einstellungen' }); await p.waitForTimeout(120); chk(await p.evaluate(()=>document.querySelectorAll('.ios .ios-sw').length>=4&&!!document.getElementById('a-ki_entwuerfe')),'Einstellungen ohne Schalter');
     /* Anrede und Gruß der Entwürfe */
     chk(await p.evaluate(()=>{ const v=OB.drafts.filter(m=>m.kanal==="mail"&&m.virtuell); return v.length>0&&v.every(m=>/^Sehr geehrte(r Herr| Frau) \S/.test(m.text)&&m.text.includes("Liebe Grüße")&&m.text.includes("Team 3")) }),'Anrede oder Gruß falsch');
-    /* Baukasten: Text == vorlage(), Person wählbar, Automatik endet mit fertiger Mail */
-    await p.evaluate(()=>{ location.hash='#baukasten' }); await p.waitForTimeout(150); chk(await p.evaluate(()=>{ const f=F.find(x=>x.email_muster&&(x.ansprechpartner||[]).length), q=f.ansprechpartner[0]; return bkAssemble(bausteine(f,q,{}),{},{}).text===vorlage(f,q).text }),'Baukasten-Text weicht von vorlage() ab');
-    await p.click('[data-bkp]'); chk(await p.evaluate(()=>/Sehr geehrte/.test($('#bk-mail').textContent)&&/Team 3/.test($('#bk-mail').textContent)),'Baukasten-Vorschau');
-    await p.click('[data-bk="run"]'); await p.waitForSelector('.bk-fin',{timeout:20000}); chk(await p.evaluate(()=>/Team 3/.test($('#bk-mail').textContent)),'Automatik ohne fertige Mail'); await snap('sim-baukasten');
+    /* Baukasten-Assistent: Person wählen, alle Schritte per Weiter, Text == vorlage(), Automatik */
+    await p.evaluate(()=>{ location.hash='#baukasten' }); await p.waitForTimeout(150); chk(!(await p.$('.bk-steps')),'Assistent ohne Person sichtbar');
+    await p.click('[data-bkp]'); await p.waitForSelector('.bk-steps'); let n=0; while(await p.$('[data-bkg="1"]')&&n++<20) await p.click('[data-bkg="1"]');
+    chk(await p.evaluate(()=>{ const x=bkCur(), t=$('#bk-mail').textContent; return !!$('.bk-fin')&&/Sehr geehrte/.test(t)&&/Team 3/.test(t)&&bkView().text===vorlage(x.f,x.p).text&&bkView().checks.every(c=>c[1])&&$('.bk-st[aria-current="step"]') }),'Assistent: Zusammenfassung, Vorschau oder Text weicht von vorlage() ab');
+    await p.click('[data-bk="run"]'); await p.waitForSelector('.bk-fin',{timeout:20000}); await snap('sim-baukasten');
     /* Glocke */
     await p.evaluate(()=>{ try{ localStorage.removeItem("lr-seen-sim") }catch(e){} location.hash="#heute"; render() }); await p.waitForTimeout(120);
     await p.click('#bell'); await p.waitForTimeout(100); chk(await p.evaluate(()=>!$('#notif').hidden&&$('#notif').querySelectorAll('.nf-i').length>=1),'Glocke öffnet nicht'); await snap('sim-glocke');
