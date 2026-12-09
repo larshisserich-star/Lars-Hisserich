@@ -80,3 +80,4 @@
 .dv-cols{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
 .dv-c{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0} .dv-c i{display:block;width:100%;max-width:34px;background:var(--accent);border-radius:4px 4px 0 0}
 @media (max-width:700px){ .dk-row{grid-template-columns:repeat(2,minmax(0,1fr))} .dc-grid{grid-template-columns:1fr} .dc-side{border-left:0;padding-left:0;border-top:3px solid var(--line);padding-top:14px} .dc-block{margin-top:32px} .dq-e{grid-template-columns:64px minmax(0,1fr)} .dv-c .small{font-size:11px} }
+.dc-leer{padding:4px 0 8px;color:var(--muted,#666)}.dc-leer p{margin:0 0 10px}

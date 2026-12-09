@@ -62,3 +62,6 @@ Je Merkmal (branche, region, groesse, bereich, aufhaenger_typ, angebot) geglätt
 
 ## Regeln, die immer gelten
 Nichts verschicken (echte Mails nur von Menschen). Simulation nur in DB, Adressen `.test`, alles Generierte sichtbar markiert („generiert, nicht von der echten Person“). Nichts erfinden bei echten Daten, Quellen gelesen. Zu Personen nur Berufliches. Absage = nie wieder anschreiben.
+
+## Trennung Echt und Simulation
+Es gibt eine Datenbank; getrennt wird nur über das Feld `sim` und den Schalter `MODE`. Im Echt-Modus zeigt die Seite ausschließlich echte Felder, Nachrichten und Aufgaben ohne `sim`, Protokolleinträge mit `sim:false` (auch Suchläufe), und `lernen/stand`, `training/*` sowie simulierte Zeilen bleiben unsichtbar (`protM()`, `lsM()` in core.js). Lernen (`lernDaten`) nutzt im Echt-Modus nur echte Antworten; ohne sie ist der Lernzuschlag 0 und das Dashboard zeigt „Noch nichts gelernt“. Der Cache von `lernStats` und die „gelesen“-Liste der Glocke sind je Modus getrennt, `render()` rechnet beim Umschalten alles neu.
