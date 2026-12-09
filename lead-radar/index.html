@@ -151,6 +151,7 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600}
 .navg{padding-top:16px;margin-top:10px}
 .rd{background:linear-gradient(160deg,#262626,#161616);border:1px solid #333;border-radius:16px;color:#f2f2f2;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.25)}
 .rd .thead{border-bottom:1px solid #333;padding:20px 24px}.rd .thead h2{color:#fff;font-size:22px;letter-spacing:-.01em}.rd .thead p{color:#b8b8b8;max-width:640px}
+.rd{margin-bottom:18px}
 .rd-body{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:28px;align-items:center;padding:20px 24px 24px}
 @media(max-width:860px){.rd-body{grid-template-columns:1fr;gap:16px;padding:14px}}
 .rd-svgw{display:flex;justify-content:center}
@@ -175,6 +176,18 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600}
 .nf-i{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--quiet);background:transparent;color:inherit;padding:10px 14px 10px 30px;cursor:pointer;position:relative;font:inherit;font-size:13px}.nf-i:hover,.nf-i:focus-visible{background:var(--quiet)}
 .nf-i b{display:block}.nf-new b{font-weight:700}.nf-i:not(.nf-new) b{font-weight:500}.nf-dot{position:absolute;left:12px;top:11px;color:var(--warn);font-size:12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* Shell: schwebende, abgerundete Leisten. Das Menü liegt über der oberen Leiste, Inhalt in abgerundeter Fläche. */
+:root{--shell:#e6e9ed}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--shell:#070707}}
+:root[data-theme="dark"]{--shell:#070707}
+.app{display:block;background:var(--shell);padding:12px;min-height:100vh}
+.side{position:fixed;left:12px;top:12px;bottom:12px;width:232px;height:auto;border:0;border-radius:22px;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.28);padding:22px 12px 16px}
+.main{margin-left:244px;min-height:calc(100vh - 24px)}
+.topbar{margin-left:-244px;padding-left:268px;border-radius:22px;top:12px;box-shadow:0 6px 20px rgba(0,0,0,.22)}
+.simbar{margin-top:12px;border-radius:16px}
+.content{background:var(--bg);border-radius:22px;margin:12px 0 0;max-width:none;padding-left:clamp(16px,3vw,36px);padding-right:clamp(16px,3vw,36px);min-height:calc(100vh - 12px - 64px - 36px);padding-bottom:28px}
+@media (max-width:900px){.side{width:208px}.main{margin-left:220px}.topbar{margin-left:-220px;padding-left:244px}}
+@media (max-width:760px){.app{padding:8px}.side{position:static;width:auto;border-radius:20px;margin-bottom:8px;box-shadow:none}.main{margin-left:0}.topbar{margin-left:0;padding-left:16px;top:8px;border-radius:18px}.content{border-radius:20px;margin-top:8px;min-height:0}}
 </style>
 
 <div class="app">
