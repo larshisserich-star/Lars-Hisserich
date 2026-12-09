@@ -102,3 +102,6 @@
 .bk-card textarea{resize:none}
 @media (max-width:720px){.bk-pan{min-height:0}.bk-mail{height:auto;max-height:70vh}}
 @media (max-width:1100px){.bk-mail{height:auto}.bk-pan{min-height:0}}
+
+.bk-card textarea{height:13em;overflow:auto}
+.bk-card .bk-why:first-of-type{min-height:3.2em}

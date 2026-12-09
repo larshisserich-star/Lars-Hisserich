@@ -128,7 +128,7 @@ function bkCur(){ return BK.fid?bkAll().find(y=>y.f.id===BK.fid&&pk(y.p)===BK.pk
 const bkLang=()=>BK.lang||(en_()?"en":"de");
 const bkBlocks=x=>bausteine(x.f,x.p,{kanal:BK.kanal,sprache:bkLang(),kurz:BK.kurz,sel:BK.sel});
 const bkRunning=()=>!!(BK.run&&BK.run.on);
-function bkClear(all){ BK.sel={}; BK.ov={}; BK.off={}; BK.ki=null; BK.step=0; BK.seen={0:1}; if(all) BK.run=null }
+function bkClear(all){ const rr=document.getElementById("bk"); if(rr&&all) rr.style.minHeight=""; BK.sel={}; BK.ov={}; BK.off={}; BK.ki=null; BK.step=0; BK.seen={0:1}; if(all) BK.run=null }
 function bkView(){ const x=bkCur(); if(!x) return null; const list=bkBlocks(x), k=bkKoeff(x.f,x.p);
   const as=bkAssemble(list,BK.ov,BK.off), text=BK.ki?BK.ki.text:as.text, addr=MODE==="sim"?simAddr(x.p.name,x.f.name):(x.f.email_muster?deriveMail(x.f,x.p.name):"");
   const betreff=BK.kanal==="mail"?bkWith(bkLang(),"mail",()=>vorlage0(x.f,x.p)).betreff:"";
@@ -160,7 +160,7 @@ function bkCard(b,i,n){ const eff=b.id in BK.ov?BK.ov[b.id]:b.text, aus=b.id in 
   const ph=(BAUKASTEN.phrasen[b.id]||[]), lib=ph.length?`<details class="bk-lib" data-lib="${b.id}"${BK.lib[b.id]?" open":""}><summary>${esc(L("Phrasenbibliothek aus dem Verkauf","Sales phrase library"))}</summary><div class="bk-lb">${ph.map((x,j)=>`<button type="button" class="bk-ph" data-bkph="${b.id}|${j}"><span class="bk-lk">${esc(L(x[0],x[1]))}</span>${esc(x[e?3:2])}</button>`).join("")}</div></details>`:"";
   return `<section class="bk-card${aus?" aus":""}" data-b="${b.id}" aria-labelledby="bk-h"><h3 id="bk-h" tabindex="-1"><span class="bk-n">${i+2}</span>${esc(L(`Schritt ${i+2} von ${n+2}: `,`Step ${i+2} of ${n+2}: `)+b.label)}<span class="bk-own chip warn"${own?"":" hidden"}>${I.dot}${esc(L("eigene Änderung","own change"))}</span>
     <label class="bk-sw small"><input type="checkbox" data-bkon="${b.id}"${aus?"":" checked"}> ${esc(L("dabei","included"))}</label></h3>
-    <textarea data-bkt="${b.id}" rows="${Math.max(4,eff.split("\n").length+Math.ceil(eff.length/52))}" aria-label="${esc(b.label)}"${aus?" disabled":""}>${esc(eff)}</textarea>
+    <textarea data-bkt="${b.id}" rows="8" aria-label="${esc(b.label)}"${aus?" disabled":""}>${esc(eff)}</textarea>
     <p class="bk-why">${esc((b.warum.match(/^[^.!?]+[.!?]/)||[b.warum])[0])}</p>${opts}${forms}${lib}<details class="bk-more"><summary>${esc(L("Warum so?","Why this way?"))}</summary><p class="small bk-src"><b>${esc(L("Herkunft","Source"))}:</b> ${esc(b.quelle)}</p><p class="small bk-why"><b>${esc(L("Warum","Why"))}:</b> ${esc(b.warum)}</p></details>${own?`<button type="button" class="btn sm" data-bkr="${b.id}">${esc(L("Änderung zurücknehmen","Undo my change"))}</button>`:""}</section>` }
 function bkWho(v){ const {x,k}=v, f=x.f, p=x.p, d=k.d||{}, fk=bkFakten(f,p), lines=[
   k.fakt[0].keine?L("Bereich nicht erkannt: neutral","Area not recognised: neutral"):L(`Bereich ${lbl(p.bereich)} mit den Angeboten abgeglichen`,`Area ${lbl(p.bereich)} matched with the offers`),
@@ -229,7 +229,7 @@ function bkAnim(){ const r=document.getElementById("bk-who"); if(!r) return; con
   rows.forEach(li=>{ li.classList.add("pend"); const i=li.querySelector("i"); i.style.transition="none"; i.style.width="0" }); lines.forEach(l=>l.classList.add("pend")); num.textContent="0"; rc.style.strokeDashoffset="326.7";
   rows.forEach((li,i)=>setTimeout(()=>{ if(tok!==BK.atok||!li.isConnected) return; li.classList.remove("pend"); if(lines[i]) lines[i].classList.remove("pend"); const b=li.querySelector("i"); b.style.transition="width .5s ease"; b.style.width=b.dataset.w+"%" },100+i*gap));
   let t0=null; const tick=ts=>{ if(tok!==BK.atok||!num.isConnected) return; if(t0===null) t0=ts; const q=Math.min(1,(ts-t0)/dur), e=1-Math.pow(1-q,3); num.textContent=Math.round(tot*e); rc.style.strokeDashoffset=(326.7*(1-tot*e/100)).toFixed(1); if(q<1) requestAnimationFrame(tick) }; requestAnimationFrame(tick) }
-function bkRender(fc){ const r=document.getElementById("bk"); if(!r) return false; const keep=fc===undefined?bkSel(document.activeElement):fc; BK.ttok++; r.innerHTML=bkHtml();
+function bkRender(fc){ const r=document.getElementById("bk"); if(!r) return false; const keep=fc===undefined?bkSel(document.activeElement):fc; BK.ttok++; const sc=[window,document.querySelector(".content"),document.scrollingElement].filter(Boolean), ys=sc.map(e=>e===window?scrollY:e.scrollTop), hh=r.offsetHeight; if(BK.step>0&&hh>(parseInt(r.style.minHeight)||0)) r.style.minHeight=hh+"px"; r.innerHTML=bkHtml(); sc.forEach((e,i)=>{ if(e===window) scrollTo(scrollX,ys[i]); else e.scrollTop=ys[i] });
   const t=keep==="head"?r.querySelector("#bk-h"):keep?r.querySelector(keep):null; if(t&&!t.disabled){ try{ t.focus({preventScroll:true}) }catch(e){} } bkScroll();
   if(BK.typeNext){ BK.typeNext=false; bkType() } if(BK.step===0) bkAnim(); return true }
 function bkLive(){ const v=bkView(); if(!v) return; const m=document.getElementById("bk-mail"), s=document.getElementById("bk-side"); BK.ttok++; if(m) m.innerHTML=bkMail(v); if(s) s.innerHTML=bkSide(v) }
