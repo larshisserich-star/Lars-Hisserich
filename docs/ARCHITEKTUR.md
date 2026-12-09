@@ -13,6 +13,7 @@ Professur in allen Texten: **„Professur für Vertriebsmanagement“** (EN „C
 | `sim.css` | Simulationsmodus: Statuszeilen im Postausgang, Karten „Was die Automatik gerade erledigt“ (Heute) | Aussehen der Simulationsansicht ändern |
 | `dash.css` | Dashboard: Zeitleiste, Lernstand-Karten, Experimente | Aussehen des Dashboards ändern |
 | `core.js` | Hilfsfunktionen, Zustand, Punktzahl, Signale, Wochenrunde, Vorlagen für Entwürfe, Speichern, KI-Aufrufe, Lernen | Logik ändern |
+| `baukasten.js` + `baukasten.css` | Seite „Mail-Baukasten“: `bausteine(f,p,opt)` zerlegt `vorlage0` in Bausteine, `bkAssemble` setzt sie wieder zusammen (Test: gleich `vorlage(f,p).text`), Live-Vorschau, Prüfliste, „Automatisch durchspielen“ (Simulation schreibt nichts), KI-Umformulierung | Baukasten ändern |
 | `notif.js` | Benachrichtigungen (Glocke): neue Antworten, fällige Folgemails, Signale; „gelesen“ nur im Browser | Glocke ändern |
 | `radar.js` | Dashboard-Radar (interaktive Grafik, Filter, Rundgang) | Radar ändern |
 | `forschung.js` + `forschung.css` | Seite „Forschung“: Forschungs-Radar und Branchenkarten aus Dokument `forschung/branchen` (nur lesen) | Seite Forschung ändern |
@@ -24,7 +25,7 @@ Alle Skripte sind klassische `<script>`-Dateien im selben globalen Bereich (kein
 Sprache: alle Texte über `L("deutsch","english")`; Werte aus der Datenbank sind deutsch gespeichert, `lbl()` übersetzt.
 
 ## Veröffentlichen
-Artifact-Tool: `file_path` = `lead-radar/index.html`, `url` = Live-URL, `files` = `{"config.js": "lead-radar/config.js", "core.js": …, "radar.js": …, "notif.js": …, "views.js": …, "events.js": …, "forschung.js": "lead-radar/forschung.js", "baukasten.js": …, "mail.css": "lead-radar/mail.css", "ios.css": "lead-radar/ios.css", "dash.css": "lead-radar/dash.css", "sim.css": "lead-radar/sim.css", "forschung.css": "lead-radar/forschung.css", "baukasten.css": …}`. Fähigkeiten nicht angeben (bleiben erhalten).
+Artifact-Tool: `file_path` = `lead-radar/index.html`, `url` = Live-URL, `files` = `{"config.js": "lead-radar/config.js", "core.js": …, "radar.js": …, "notif.js": …, "views.js": …, "events.js": …, "forschung.js": "lead-radar/forschung.js", "baukasten.js": …, "mail.css": "lead-radar/mail.css", "baukasten.js": "lead-radar/baukasten.js", "baukasten.css": "lead-radar/baukasten.css", "ios.css": "lead-radar/ios.css", "dash.css": "lead-radar/dash.css", "sim.css": "lead-radar/sim.css", "forschung.css": "lead-radar/forschung.css", "baukasten.css": …}`. Fähigkeiten nicht angeben (bleiben erhalten).
 
 ## Automatik (geplante Aufgaben in Claude, Umgebung „Default“, freies Internet)
 | Aufgabe | ID | Zeit | Modell | Anweisung im Repo |
