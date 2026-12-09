@@ -10,6 +10,7 @@ Professur in allen Texten: **„Professur für Vertriebsmanagement“** (EN „C
 | `index.html` | CSS (Design 1:1 nach etronixx-Muster, JLU-Blau) und Grundgerüst | Aussehen ändern |
 | `mail.css` | Postausgang im Mailprogramm-Stil (3 Spalten, Lesebereich, Verlauf) | Aussehen des Postausgangs ändern |
 | `ios.css` | Einstellungen im iOS-Stil (Inset-Listen, Schalter, Stepper) | Aussehen der Einstellungen ändern |
+| `sim.css` | Simulationsmodus: Statuszeilen im Postausgang, Karten „Was die Automatik gerade erledigt“ (Heute) | Aussehen der Simulationsansicht ändern |
 | `dash.css` | Dashboard: Zeitleiste, Lernstand-Karten, Experimente | Aussehen des Dashboards ändern |
 | `core.js` | Hilfsfunktionen, Zustand, Punktzahl, Signale, Wochenrunde, Vorlagen für Entwürfe, Speichern, KI-Aufrufe, Lernen | Logik ändern |
 | `notif.js` | Benachrichtigungen (Glocke): neue Antworten, fällige Folgemails, Signale; „gelesen“ nur im Browser | Glocke ändern |
@@ -22,7 +23,7 @@ Alle Skripte sind klassische `<script>`-Dateien im selben globalen Bereich (kein
 Sprache: alle Texte über `L("deutsch","english")`; Werte aus der Datenbank sind deutsch gespeichert, `lbl()` übersetzt.
 
 ## Veröffentlichen
-Artifact-Tool: `file_path` = `lead-radar/index.html`, `url` = Live-URL, `files` = `{"config.js": "lead-radar/config.js", "core.js": …, "radar.js": …, "notif.js": …, "views.js": …, "events.js": …, "mail.css": "lead-radar/mail.css", "ios.css": "lead-radar/ios.css", "dash.css": "lead-radar/dash.css"}`. Fähigkeiten nicht angeben (bleiben erhalten).
+Artifact-Tool: `file_path` = `lead-radar/index.html`, `url` = Live-URL, `files` = `{"config.js": "lead-radar/config.js", "core.js": …, "radar.js": …, "notif.js": …, "views.js": …, "events.js": …, "mail.css": "lead-radar/mail.css", "ios.css": "lead-radar/ios.css", "dash.css": "lead-radar/dash.css", "sim.css": "lead-radar/sim.css"}`. Fähigkeiten nicht angeben (bleiben erhalten).
 
 ## Automatik (geplante Aufgaben in Claude, Umgebung „Default“, freies Internet)
 | Aufgabe | ID | Zeit | Modell | Anweisung im Repo |

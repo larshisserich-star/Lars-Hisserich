@@ -1,0 +1,17 @@
+/* sim.css – Simulationsmodus: ruhige Statuszeilen, Automatik-Karten (Heute) */
+.sim-st{display:inline-flex;align-items:center;gap:6px;font-size:.875rem;color:var(--dark-muted,#4a5a78);background:rgba(0,80,155,.07);border-radius:999px;padding:6px 12px}
+.sim-st .i{width:16px;height:16px;flex:none}
+.sim-why{display:block;margin-top:4px}
+.sim-why .i{width:14px;height:14px;vertical-align:-2px}
+.sim-cnt{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:12px 0 16px}
+.sim-cnt div{background:rgba(0,80,155,.07);border-radius:16px;padding:12px 14px}
+.sim-cnt b{display:block;font-size:1.6rem;line-height:1.1}
+.sim-cnt span{font-size:.8125rem;opacity:.8}
+.sim-card{border:1px solid rgba(0,80,155,.2);border-radius:16px;padding:14px 16px}
+.sim-card h3{margin:0 0 8px}
+.sim-card ul{list-style:none;margin:0;padding:0}
+.sim-card li{display:flex;gap:8px;align-items:flex-start;padding:5px 0;font-size:.9375rem}
+.sim-card li .i{width:16px;height:16px;flex:none;margin-top:3px}
+.sim-card.no{background:rgba(0,0,0,.03)}
+@media(max-width:700px){.sim-cnt{grid-template-columns:repeat(2,1fr)}}
+.mc-rib .sim-st{background:rgba(255,255,255,.14);color:#fff}

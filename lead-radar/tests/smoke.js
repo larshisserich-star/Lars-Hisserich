@@ -22,6 +22,7 @@ const mock=`(()=>{const store=(${SEED})(); window.__store=store;
     await p.click('.mc-i'); await p.waitForTimeout(100);
     chk(await p.evaluate(()=>document.querySelectorAll('.mc-read .mc-m').length>1&&!!document.querySelector('.mc-read .mc-m.ein')),'Verlauf zeigt keine Antwort im Thread');
     chk(await p.evaluate(()=>{ const g=[...document.querySelectorAll('.mc-gh')].map(x=>x.textContent); document.querySelector('.mc-fol [data-pa="gespraeche"]').click(); const o=[...document.querySelectorAll('.mc-sec span')].map(x=>x.textContent), ks=PA_ST().map(s=>s[3]), ix=o.map(t=>ks.indexOf(t)); return g.length===5&&o.length>1&&ix.every((v,i)=>v>=0&&(!i||v>ix[i-1])) }),'Gruppen oder Reihenfolge im Ordner Gespräche falsch');
+    chk(await p.evaluate(()=>{ const n=()=>{ document.querySelector('.mc-fol [data-pa="entwurf"]').click(); return document.querySelectorAll('[data-act="approve"],[data-act="discard"]').length }; return n()===0 && !document.querySelector('.mc-fol [data-pa="freigegeben"]') }),'Simulation: Postausgang hat Freigeben/Verwerfen');
     await snap('sim-postausgang');
     await p.evaluate(()=>{ location.hash='#einstellungen' }); await p.waitForTimeout(120); chk(await p.evaluate(()=>document.querySelectorAll('.ios .ios-sw').length>=4&&!!document.getElementById('a-ki_entwuerfe')),'Einstellungen ohne Schalter');
     /* Anrede und Gruß der Entwürfe */
