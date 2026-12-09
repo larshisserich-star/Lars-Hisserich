@@ -103,7 +103,7 @@ function msgCard(m){ const v=cur(m), id=esc(m.id), st=m.status, f=F.find(x=>x.id
     ${m.neu||m.grund&&m.typ&&m.typ!=="erst"?`<p class="small muted" style="margin:0">${m.neu?L("Neu in dieser Mail","New in this mail")+": "+esc(m.neu)+" · ":""}${m.grund?esc(m.grund):""}</p>`:""}
     ${act?`<div class="row">${act}</div>`:""}</div>` }
 /* Gespräche: alle Nachrichten mit gleicher thread_id, in zeitlicher Reihenfolge, eingehende eingerückt */
-const thDate=m=>String((m.richtung==="ein"?(m.erstellt_am||m.antwort_am):(m.versendet_am||m.erstellt_am))||"");
+const thDate=m=>String(m.zeit||(m.richtung==="ein"?(m.erstellt_am||m.antwort_am):(m.versendet_am||m.erstellt_am))||"");
 const thOrd=(a,b)=>thDate(a).localeCompare(thDate(b))||((a.richtung==="ein")-(b.richtung==="ein"));
 function threadsOf(arr){ const g={}; arr.forEach(m=>{ if(m.thread_id) (g[m.thread_id]=g[m.thread_id]||[]).push(m) });
   return Object.entries(g).map(([id,ms])=>({id,ms:ms.sort(thOrd)})).sort((a,b)=>thDate(b.ms[b.ms.length-1]).localeCompare(thDate(a.ms[a.ms.length-1]))) }
