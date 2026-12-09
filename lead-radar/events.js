@@ -19,10 +19,14 @@ document.addEventListener("click",async e=>{
   if(e.target.closest("[data-rdplay]")) return heroTour();
   const dbf=e.target.closest("[data-dbf]"); if(dbf){ DB.f=dbf.dataset.dbf; return render() }
   const c=e.target.closest("[data-close]"); if(c){ $("#dlg").close(); return }
-  const pa=e.target.closest("[data-pa]"); if(pa){ PA.tab=pa.dataset.pa; if(pa.hasAttribute("data-closedlg")||$("#dlg").open) $("#dlg").close(); if(VIEW==="postausgang") render(); return }
+  const ps=e.target.closest("[data-pasel]"); if(ps){ PA.sel=ps.dataset.pasel; PA.open=true; PA.edit=false; const k=ps.dataset.pasel; if(k.startsWith("m:")){ const sn=nSeen(); sn.add("pa|"+k.slice(2)); nSave(sn) } else if(k.startsWith("t:")){ const sn=nSeen(); N.filter(m=>m.thread_id===k.slice(2)).forEach(m=>sn.add("pa|"+m.id)); nSave(sn) } render(); const c=document.querySelector(".mc-i[aria-current=true]"); if(c&&innerWidth>900) c.focus(); return }
+  const pf=e.target.closest("[data-paf]"); if(pf){ PA.f=pf.dataset.paf; return render() }
+  const pa=e.target.closest("[data-pa]"); if(pa){ PA.tab=pa.dataset.pa; PA.sel=null; PA.open=false; PA.edit=false; if(pa.hasAttribute("data-closedlg")||$("#dlg").open) $("#dlg").close(); if(VIEW==="postausgang") render(); return }
   const b=e.target.closest("[data-act]");
   if(!b&&!e.target.closest("a,input,select,textarea,summary,label")){ const pf=e.target.closest("[data-firma],[data-person]"); if(pf){ if(pf.dataset.person){ const [id,key]=pf.dataset.person.split("|"); return openDlg({t:"person",id,key}) } return openDlg({t:"firma",id:pf.dataset.firma}) } }
   if(!b) return; const act=b.dataset.act, f=b.dataset.id?F.find(x=>x.id===b.dataset.id):null, mid=b.dataset.mid, m=mid?findMsg(mid):null;
+  if(act==="pa-back"){ PA.open=false; return render() }
+  if(act==="pa-edit"){ PA.edit=!PA.edit; return render() }
   if(act==="ich") return openDlg({t:"ich"});
   if(act==="ich-ok"){ const n=$("#i-name").value.trim().slice(0,60); if(!n) return; ICH=n; try{ localStorage.setItem("jlu-ich",n) }catch(x){} if(!TEAM.includes(n)){ TEAM.push(n); await put("einstellungen/team",{namen:TEAM}) } $("#dlg").close(); return render() }
   if(act==="neu") return openDlg({t:"neu"});
@@ -59,7 +63,8 @@ document.addEventListener("click",async e=>{
   if(act==="sim-reset"){ if(RESET_ARM&&Date.now()-RESET_ARM<6000){ RESET_ARM=0; return simReset() } RESET_ARM=Date.now(); setTimeout(()=>{ if(RESET_ARM&&Date.now()-RESET_ARM>=6000){ RESET_ARM=0; render() } },6100); return render() }
   if(act==="team-add"){ const n=$("#team-n").value.trim(); if(!n||TEAM.includes(n)) return; TEAM.push(n); if(await put("einstellungen/team",{namen:TEAM})) toast(L("Team gespeichert","Team saved")); return render() }
   if(act==="team-del"){ TEAM=TEAM.filter(x=>x!==b.dataset.n); if(await put("einstellungen/team",{namen:TEAM})) toast(L("Team gespeichert","Team saved")); return render() } });
-document.addEventListener("keydown",e=>{ if(e.key==="Enter"&&e.target.id==="i-name"){ e.preventDefault(); document.querySelector("[data-act=ich-ok]").click(); return }
+document.addEventListener("keydown",e=>{ if((e.key==="ArrowDown"||e.key==="ArrowUp")&&e.target.classList&&e.target.classList.contains("mc-i")){ const all=[...document.querySelectorAll(".mc-i")], n=all[all.indexOf(e.target)+(e.key==="ArrowDown"?1:-1)]; if(n){ e.preventDefault(); n.focus() } return }
+  if(e.key==="Enter"&&e.target.id==="i-name"){ e.preventDefault(); document.querySelector("[data-act=ich-ok]").click(); return }
   if(e.key==="Enter"&&e.target.matches&&e.target.matches("tr[data-firma],tr[data-person]")){ e.preventDefault(); e.target.click() } });
 $("#dlg").addEventListener("close",()=>{ DLG=null });
 $("#dlg").addEventListener("cancel",e=>{ if(DLG&&DLG.t==="ich"&&!ICH) e.preventDefault() });

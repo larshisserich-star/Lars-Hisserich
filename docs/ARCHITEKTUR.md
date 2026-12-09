@@ -8,6 +8,7 @@ Professur in allen Texten: **„Professur für Vertriebsmanagement“** (EN „C
 |---|---|---|
 | `config.js` | **Alle Stellschrauben**: Gewichte, Kriterien, Regionen, Branchen, Angebote, Modelle, Standardwerte der Automatik, Simulation, Lernen | Regeln, Modelle, Texte der Angebote, Grenzwerte ändern |
 | `index.html` | CSS (Design 1:1 nach etronixx-Muster, JLU-Blau) und Grundgerüst | Aussehen ändern |
+| `mail.css` | Postausgang im Mailprogramm-Stil (3 Spalten, Lesebereich, Verlauf) | Aussehen des Postausgangs ändern |
 | `core.js` | Hilfsfunktionen, Zustand, Punktzahl, Signale, Wochenrunde, Vorlagen für Entwürfe, Speichern, KI-Aufrufe, Lernen | Logik ändern |
 | `notif.js` | Benachrichtigungen (Glocke): neue Antworten, fällige Folgemails, Signale; „gelesen“ nur im Browser | Glocke ändern |
 | `radar.js` | Dashboard-Radar (interaktive Grafik, Filter, Rundgang) | Radar ändern |
@@ -19,7 +20,7 @@ Alle Skripte sind klassische `<script>`-Dateien im selben globalen Bereich (kein
 Sprache: alle Texte über `L("deutsch","english")`; Werte aus der Datenbank sind deutsch gespeichert, `lbl()` übersetzt.
 
 ## Veröffentlichen
-Artifact-Tool: `file_path` = `lead-radar/index.html`, `url` = Live-URL, `files` = `{"config.js": "lead-radar/config.js", "core.js": …, "radar.js": …, "notif.js": …, "views.js": …, "events.js": …}`. Fähigkeiten nicht angeben (bleiben erhalten).
+Artifact-Tool: `file_path` = `lead-radar/index.html`, `url` = Live-URL, `files` = `{"config.js": "lead-radar/config.js", "core.js": …, "radar.js": …, "notif.js": …, "views.js": …, "events.js": …, "mail.css": "lead-radar/mail.css"}`. Fähigkeiten nicht angeben (bleiben erhalten).
 
 ## Automatik (geplante Aufgaben in Claude, Umgebung „Default“, freies Internet)
 | Aufgabe | ID | Zeit | Modell | Anweisung im Repo |
