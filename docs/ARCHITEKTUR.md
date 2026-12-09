@@ -13,7 +13,7 @@ Professur in allen Texten: **„Professur für Vertriebsmanagement“** (EN „C
 | `sim.css` | Simulationsmodus: Statuszeilen im Postausgang, Karten „Was die Automatik gerade erledigt“ (Heute) | Aussehen der Simulationsansicht ändern |
 | `dash.css` | Dashboard: Zeitleiste, Lernstand-Karten, Experimente | Aussehen des Dashboards ändern |
 | `core.js` | Hilfsfunktionen, Zustand, Punktzahl, Signale, Wochenrunde, Vorlagen für Entwürfe, Speichern, KI-Aufrufe, Lernen | Logik ändern |
-| `baukasten.js` + `baukasten.css` | Seite „Mail-Baukasten“: `bausteine(f,p,opt)` zerlegt `vorlage0` in Bausteine, `bkAssemble` setzt sie wieder zusammen (Test: gleich `vorlage(f,p).text`), Live-Vorschau, Prüfliste, „Automatisch durchspielen“ (Simulation schreibt nichts), KI-Umformulierung | Baukasten ändern |
+| `baukasten.js` + `baukasten.css` | Seite „Mail-Baukasten“: `bausteine(f,p,opt)` zerlegt `vorlage0` in Bausteine, `bkAssemble` setzt sie wieder zusammen (Test: gleich `vorlage(f,p).text`), Assistent (Person wählen, Schrittleiste, ein Baustein je Schritt, Zusammenfassung), Live-Vorschau mit Hervorhebung, Prüfliste, „Automatisch durchspielen“ (Simulation schreibt nichts), KI-Umformulierung | Baukasten ändern |
 | `notif.js` | Benachrichtigungen (Glocke): neue Antworten, fällige Folgemails, Signale; „gelesen“ nur im Browser | Glocke ändern |
 | `radar.js` | Dashboard-Radar (interaktive Grafik, Filter, Rundgang) | Radar ändern |
 | `forschung.js` + `forschung.css` | Seite „Forschung“: Forschungs-Radar und Branchenkarten aus Dokument `forschung/branchen` (nur lesen) | Seite Forschung ändern |
@@ -23,6 +23,9 @@ Professur in allen Texten: **„Professur für Vertriebsmanagement“** (EN „C
 
 Alle Skripte sind klassische `<script>`-Dateien im selben globalen Bereich (keine Module).
 Sprache: alle Texte über `L("deutsch","english")`; Werte aus der Datenbank sind deutsch gespeichert, `lbl()` übersetzt.
+
+## Aufbau der Erstmail
+Anrede, Einstieg, wer wir sind (ein Satz), Brücke zum Bedarf, Angebote (höchstens zwei), Bitte, Absage-Satz, Gruß; gleich in `vorlage0` (core.js) und `bausteine` (baukasten.js). Begründung: „Wer wir sind“ steht gleich nach dem Einstieg, weil der Leser sofort wissen soll, wer schreibt, und Brücke und Angebote dann nicht als Werbung eines Unbekannten liest. Der Einstieg bleibt vorn, weil der konkrete Anlass der Firma Aufmerksamkeit schafft; der Absender ist nur ein Satz, damit der Vorteil früh kommt. Länge: ausführlich unter 170, kurz unter 120 Wörter.
 
 ## Veröffentlichen
 Artifact-Tool: `file_path` = `lead-radar/index.html`, `url` = Live-URL, `files` = `{"config.js": "lead-radar/config.js", "core.js": …, "radar.js": …, "notif.js": …, "views.js": …, "events.js": …, "forschung.js": "lead-radar/forschung.js", "baukasten.js": …, "mail.css": "lead-radar/mail.css", "baukasten.js": "lead-radar/baukasten.js", "baukasten.css": "lead-radar/baukasten.css", "ios.css": "lead-radar/ios.css", "dash.css": "lead-radar/dash.css", "sim.css": "lead-radar/sim.css", "forschung.css": "lead-radar/forschung.css", "baukasten.css": …}`. Fähigkeiten nicht angeben (bleiben erhalten).
