@@ -52,7 +52,7 @@ function bausteine(f,p,opt){ opt=opt||{};
   const base=bkWith(lang,kanal,()=>vorlage0(f,p)), ak=kanal==="mail"?"mail":"req", out=[], P=base.text.split("\n\n"), vs=(id,keys)=>keys.includes(sel[id])?sel[id]:"0";
   const mk=(id,arr)=>arr.map(([key,label,text])=>({key,label,text,aktiv:vs(id,arr.map(a=>a[0]))===key}));
   const ids0=(f.angebote&&f.angebote.length?f.angebote:ANG_ZU[bk0]).filter(i=>ANG[i]), ids=(sel.ang||ids0.slice(0,opt.kurz?1:2)).filter(i=>ANG[i]);
-  const lr=((typeof LS!=="undefined"&&LS&&LS.regeln)||[]).find(r=>/stell|anlass|aufh/i.test(r.text||"")), gel=lr?S("gelernt: ","learned: ")+lr.text:"";
+  const lr=((typeof LS!=="undefined"&&LS&&lsM().regeln)||[]).find(r=>/stell|anlass|aufh/i.test(r.text||"")), gel=lr?S("gelernt: ","learned: ")+lr.text:"";
   /* Anrede */
   const aT={auto:anredeFor(p,ak,e),w:anredeFor({...p,geschlecht:"w"},ak,e),m:anredeFor({...p,geschlecht:"m"},ak,e),n:anredeFor({name:""},ak,e)}, aS=aT[sel.anrede]?sel.anrede:"auto", neutral=aT.auto===aT.n;
   out.push({id:"anrede",label:S("Anrede","Salutation"),text:aT[aS],quelle:aS!=="auto"?S("von Hand gewählt","chosen by hand"):neutral?S("Geschlecht am Vornamen nicht sicher erkennbar, deshalb neutral","gender not clear from the first name, so neutral"):S(`Vorname „${nameV(p.name)}“ und Nachname aus den Firmendaten`,`first name “${nameV(p.name)}” and surname from the company data`),
