@@ -1,6 +1,6 @@
 /* views.js – alle Ansichten (Heute, Wochenrunde, Zielfirmen, Shortlist, Automatik (Route funnel), Postausgang, Einstellungen), Dialoge und render(). */
 /* ---------- Ansichten ---------- */
-const TITEL=()=>({baukasten:[L("Mail-Baukasten","Email builder"),L("So entsteht eine Mail aus Bausteinen. Person wählen, Bausteine ansehen, ändern.","How an email is built from blocks. Pick a person, see the blocks, change them.")],
+const TITEL=()=>({baukasten:[L("So entstehen Mails","How emails are built"),L("Veranschaulichung: wie die Automatik eine Mail aus Bausteinen zusammensetzt.","Demonstration: how the automation assembles an email from blocks.")],
   heute:[L("Heute","Today"),L("Was jetzt dran ist. Alles andere läuft von selbst.","What needs doing now. Everything else runs by itself.")],
   dashboard:[L("Dashboard","Dashboard"),L("Was der Radar gerade tut und lernt. Zum Anschauen für alle.","What the radar is doing and learning right now. For everyone to look at.")],
   wochenrunde:[L("Wochenrunde","Weekly round"),L("Einmal pro Woche alle Firmen nacheinander durchgehen.","Go through all companies one after the other, once a week.")],
@@ -12,8 +12,8 @@ const TITEL=()=>({baukasten:[L("Mail-Baukasten","Email builder"),L("So entsteht 
 function navHtml(){ const pa=OB.drafts.length+OB.approved.length, wrO=wrPool().filter(f=>!wrDone(f)).length, a=(v,t,tag)=>`<a href="#${v}" data-v="${v}"${v===VIEW?' aria-current="page"':""}>${esc(t)}${tag?`<span class="tag">${esc(tag)}</span>`:""}</a>`;
   return `<div class="navg first">${L("Überblick","Overview")}</div>${a("heute",L("Heute","Today"))}${a("dashboard",L("Dashboard","Dashboard"))}${a("wochenrunde",L("Wochenrunde","Weekly round"),wrO&&signale().length?L("neu","new"):"")}
   <div class="navg">${L("Firmen","Companies")}</div>${a("zielfirmen",L("Zielfirmen","Target companies"))}${a("shortlist","Shortlist")}${a("funnel","Funnel")}
-  <div class="navg">${L("Ansprache","Outreach")}</div>${a("baukasten",L("Mail-Baukasten","Email builder"))}${a("postausgang",L("Postausgang","Outbox"),pa||"")}
-  <div class="navg">${L("Mehr","More")}</div>${a("einstellungen",L("Einstellungen","Settings"))}` }
+  <div class="navg">${L("Ansprache","Outreach")}</div>${a("postausgang",L("Postausgang","Outbox"),pa||"")}
+  <div class="navg">${L("Mehr","More")}</div>${a("einstellungen",L("Einstellungen","Settings"))}${a("baukasten",L("Veranschaulichung","Demonstration"))}` }
 function nextRun(){ const n=new Date(); let d=new Date(); const early=n.getHours()<7||(n.getHours()===7&&n.getMinutes()<15); if(!(early&&d.getDay()%6)){ do{ d.setDate(d.getDate()+1) }while(d.getDay()%6===0) } return iso(d) }
 const laufTag=d=>[1,3,5].includes(new Date(d+"T12:00:00").getDay())?L("Erweiterung (neue Firmen)","Expansion (new companies)"):L("Aktualisierung (Tiefenrecherchen, Pflege)","Update (deep dives, upkeep)");
 const tafel=(h,p,body,pad)=>`<div class="tafel"><div class="thead"><h2>${h}</h2>${p?`<p>${p}</p>`:""}</div><div class="tbody"${pad?` style="${pad}"`:""}>${body}</div></div>`;
