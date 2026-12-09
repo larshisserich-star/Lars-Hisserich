@@ -29,9 +29,9 @@ const mock=`(()=>{const store=(${SEED})(); window.__store=store;
     chk(await p.evaluate(()=>{ const v=OB.drafts.filter(m=>m.kanal==="mail"&&m.virtuell); return v.length>0&&v.every(m=>/^Sehr geehrte(r Herr| Frau) \S/.test(m.text)&&m.text.includes("Liebe Grüße")&&m.text.includes("Team 3")) }),'Anrede oder Gruß falsch');
     /* Baukasten-Assistent: Person wählen, alle Schritte per Weiter, Text == vorlage(), Automatik */
     await p.evaluate(()=>{ location.hash='#baukasten' }); await p.waitForTimeout(150); chk(!(await p.$('.bk-steps')),'Assistent ohne Person sichtbar');
-    await p.click('[data-bkp]'); await p.waitForSelector('.bk-steps'); let n=0; while(await p.$('[data-bkg="1"]')&&n++<20) await p.click('[data-bkg="1"]');
-    chk(await p.evaluate(()=>{ const x=bkCur(), t=$('#bk-mail').textContent; return !!$('.bk-fin')&&/Sehr geehrte/.test(t)&&/Team 3/.test(t)&&bkView().text===vorlage(x.f,x.p).text&&bkView().checks.every(c=>c[1])&&$('.bk-st[aria-current="step"]') }),'Assistent: Zusammenfassung, Vorschau oder Text weicht von vorlage() ab');
-    await p.click('[data-bk="run"]'); await p.waitForSelector('.bk-fin',{timeout:20000}); await snap('sim-baukasten');
+    await p.click('[data-bkp]'); await p.waitForSelector('.bk-steps'); chk(await p.evaluate(()=>{ const v=+$('#bk-num').dataset.v; return v>=0&&v<=100&&document.querySelectorAll('.bk-kf .kf').length===6 }),'Koeffizient 0-100 oder Faktoren fehlen'); let n=0; while(await p.$('[data-bkg="1"]')&&n++<20) await p.click('[data-bkg="1"]');
+    chk(await p.evaluate(()=>{ const x=bkCur(), t=$('#bk-mail').textContent; return !!$('.bk-fin')&&/Sehr geehrte/.test(t)&&/Team 3/.test(t)&&bkView().text===vorlage(x.f,x.p).text&&bkView().checks.every(c=>c[1])&&$('.bk-st[aria-current="step"]')&&!!document.querySelector('a[href^="mailto:"]') }),'Assistent: Zusammenfassung, Vorschau oder Text weicht von vorlage() ab');
+    await p.evaluate(()=>{ BAUKASTEN.tempo.langsam={pre:200,step:100} }); await p.click('[data-bk="run"]'); await p.waitForSelector('.bk-fin',{timeout:20000}); await snap('sim-baukasten');
     /* Glocke */
     await p.evaluate(()=>{ try{ localStorage.removeItem("lr-seen-sim") }catch(e){} location.hash="#heute"; render() }); await p.waitForTimeout(120);
     await p.click('#bell'); await p.waitForTimeout(100); chk(await p.evaluate(()=>!$('#notif').hidden&&$('#notif').querySelectorAll('.nf-i').length>=1),'Glocke öffnet nicht'); await snap('sim-glocke');

@@ -60,3 +60,34 @@ const LERNEN={
   merkmale:["branche","region","groesse","bereich","aufhaenger_typ","angebot"],
   min_n:5                              /* Merkmalswerte mit weniger Kontakten werden im Lernstand nur grau gezeigt */
 };
+
+/* Mail-Baukasten (baukasten.js): Personen-Koeffizient 0–100, Tempo der Automatik, Phrasenbibliothek.
+   Koeffizient = Summe aus Gewicht × Wert (Wert 0 bis 1). Die Gewichte müssen zusammen 100 ergeben. Fehlt eine Angabe, zählt `neutral` und die Seite sagt „keine Angabe, neutral“. */
+const BAUKASTEN={
+  koeff:{passung:25,quelle:15,chance:20,firma:20,aktuell:10,forschung:10},
+  neutral:.5,
+  passung:{HR:1,Vertrieb:1,"Geschäftsführung":.7},   /* wie gut der Bereich zu den Angeboten passt */
+  quelle:{stark:1,mittel:.6,schwach:.25},            /* Stärke der Quelle der Person (ansprechpartner.staerke) */
+  aktuell:[[30,1],[90,.7],[180,.4]],                 /* Daten jünger als N Tage → Wert; älter → aktuell_alt */
+  aktuell_alt:.15,
+  forschung:{"▲":1,"●":.5,"▼":.1},                    /* Forschungssignal der Branche (nur kleines Gewicht) */
+  tempo:{langsam:{pre:5500,step:4500},normal:{pre:5000,step:3500}},  /* Automatik: Millisekunden für Person/Analyse und je Schritt */
+  /* Phrasenbibliothek aus dem Verkauf: [Art deutsch, Art englisch, Text deutsch, Text englisch]. Allgemein formuliert, ohne neue Tatsachen. */
+  phrasen:{
+    einstieg:[["Wertschätzung","Appreciation","Mir ist bewusst, dass Ihre Zeit knapp ist, deshalb fasse ich mich kurz.","I know your time is short, so I will keep this brief."],
+      ["Wertschätzung","Appreciation","Wie ein Unternehmen mit seinen Menschen arbeitet, ist für uns der beste Maßstab.","How a company works with its people is our best yardstick."],
+      ["Sanfter Handlungsaufruf","Gentle call to action","Gern schildere ich Ihnen in zwei Sätzen, worum es geht.","I would be glad to explain in two sentences what this is about."]],
+    wer:[["Wertschätzung","Appreciation","Wir arbeiten mit Unternehmen zusammen, nicht über sie hinweg.","We work with companies, not past them."],
+      ["Einwandvorwegnahme","Pre-empting objections","Es geht nicht um Werbung, sondern um eine mögliche Zusammenarbeit.","This is not advertising but a possible collaboration."]],
+    bruecke:[["Nutzenversprechen","Value promise","Das spart Ihnen Zeit, ohne dass Sie etwas aus der Hand geben müssen.","This saves you time without giving up control."],
+      ["Einwandvorwegnahme","Pre-empting objections","Der Aufwand für Sie bleibt klein, Sie entscheiden bei jedem Schritt selbst.","Your effort stays small; you decide at every step."],
+      ["Nutzenversprechen","Value promise","Sie profitieren vom Austausch mit Studierenden und Forschung.","You benefit from the exchange with students and research."]],
+    angebote:[["Nutzenversprechen","Value promise","Beides lässt sich einzeln und ohne lange Bindung ausprobieren.","Both can be tried individually and without a long commitment."],
+      ["Einwandvorwegnahme","Pre-empting objections","Sie müssen dafür keine neue Stelle schaffen.","You do not need to create a new position for this."],
+      ["Sanfter Handlungsaufruf","Gentle call to action","Wenn eines davon passt, schauen wir gemeinsam, wie es bei Ihnen aussehen könnte.","If one of them fits, we can look together at what it could look like for you."]],
+    bitte:[["Sanfter Handlungsaufruf","Gentle call to action","Gern auch kurz und unverbindlich.","Short and without obligation is fine."],
+      ["Einwandvorwegnahme","Pre-empting objections","Ein erstes Gespräch verpflichtet zu nichts.","A first conversation commits you to nothing."],
+      ["Wertschätzung","Appreciation","Ihre Einschätzung hilft uns, das Angebot richtig auszurichten.","Your view helps us shape the offer properly."]],
+    absage:[["Wertschätzung","Appreciation","Auch eine kurze Rückmeldung hilft mir sehr.","Even a short reply helps me a lot."],
+      ["Einwandvorwegnahme","Pre-empting objections","Ich melde mich dann nicht noch einmal.","I will then not get in touch again."]]}
+};
