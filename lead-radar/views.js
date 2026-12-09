@@ -1,7 +1,6 @@
 /* views.js – alle Ansichten (Heute, Wochenrunde, Zielfirmen, Shortlist, Automatik (Route funnel), Postausgang, Einstellungen), Dialoge und render(). */
 /* ---------- Ansichten ---------- */
-const TITEL=()=>({forschung:[L("Forschung","Research"),L("Wie viel Forschung und Förderung es je Branche gibt und ob es mehr wird.","How much research and funding each industry gets, and whether it is growing.")],
-  baukasten:[L("Mail-Baukasten","Email builder"),L("So entsteht eine Mail aus Bausteinen. Person wählen, Bausteine ansehen, ändern.","How an email is built from blocks. Pick a person, see the blocks, change them.")],
+const TITEL=()=>({baukasten:[L("Mail-Baukasten","Email builder"),L("So entsteht eine Mail aus Bausteinen. Person wählen, Bausteine ansehen, ändern.","How an email is built from blocks. Pick a person, see the blocks, change them.")],
   heute:[L("Heute","Today"),L("Was jetzt dran ist. Alles andere läuft von selbst.","What needs doing now. Everything else runs by itself.")],
   dashboard:[L("Dashboard","Dashboard"),L("Was der Radar gerade tut und lernt. Zum Anschauen für alle.","What the radar is doing and learning right now. For everyone to look at.")],
   wochenrunde:[L("Wochenrunde","Weekly round"),L("Einmal pro Woche alle Firmen nacheinander durchgehen.","Go through all companies one after the other, once a week.")],
@@ -12,7 +11,7 @@ const TITEL=()=>({forschung:[L("Forschung","Research"),L("Wie viel Forschung und
   einstellungen:[L("Einstellungen","Settings"),L("Team, Automatik, Simulation und Regeln.","Team, automation, simulation and rules.")]});
 function navHtml(){ const pa=OB.drafts.length+OB.approved.length, wrO=wrPool().filter(f=>!wrDone(f)).length, a=(v,t,tag)=>`<a href="#${v}" data-v="${v}"${v===VIEW?' aria-current="page"':""}>${esc(t)}${tag?`<span class="tag">${esc(tag)}</span>`:""}</a>`;
   return `<div class="navg first">${L("Überblick","Overview")}</div>${a("heute",L("Heute","Today"))}${a("dashboard",L("Dashboard","Dashboard"))}${a("wochenrunde",L("Wochenrunde","Weekly round"),wrO&&signale().length?L("neu","new"):"")}
-  <div class="navg">${L("Firmen","Companies")}</div>${a("zielfirmen",L("Zielfirmen","Target companies"))}${a("shortlist","Shortlist")}${a("funnel","Funnel")}${a("forschung",L("Forschung","Research"))}
+  <div class="navg">${L("Firmen","Companies")}</div>${a("zielfirmen",L("Zielfirmen","Target companies"))}${a("shortlist","Shortlist")}${a("funnel","Funnel")}
   <div class="navg">${L("Ansprache","Outreach")}</div>${a("baukasten",L("Mail-Baukasten","Email builder"))}${a("postausgang",L("Postausgang","Outbox"),pa||"")}
   <div class="navg">${L("Mehr","More")}</div>${a("einstellungen",L("Einstellungen","Settings"))}` }
 function nextRun(){ const n=new Date(); let d=new Date(); const early=n.getHours()<7||(n.getHours()===7&&n.getMinutes()<15); if(!(early&&d.getDay()%6)){ do{ d.setDate(d.getDate()+1) }while(d.getDay()%6===0) } return iso(d) }
@@ -272,7 +271,7 @@ function lernHtml(f){ const z=f._lern||{z:0,gruende:[]}, st=lernStats();
 function firmaHtml(f){ const id=esc(f.id), n=f.noten||{}, d=D[f.id], q=Q[f.id], ap=[...(f.ansprechpartner||[])].sort((a,b)=>hrv(b)-hrv(a)), upd=[...(f.updates||[])].sort((a,b)=>String(b.datum||"").localeCompare(String(a.datum||""))).slice(0,6), tk=f._tasks.filter(t=>!t.erledigt), web=safeUrl(f.website), ms=allMsgs().filter(m=>m.firma_id===f.id);
   return dhead(`<span class="lbl2" style="color:var(--dark-muted)">${L("Firmenprofil","Company profile")}</span><h2 id="dlg-t">${esc(f.name)}</h2>`,esc([meta(f),f.mitarbeiter?nf(f.mitarbeiter)+" "+L("Beschäftigte","employees"):""].filter(Boolean).join(" · ")))+`
   <div class="dbody">
-    <div class="row">${standChip(f)}${f._out?"":`<span class="chip">${scoreTxt(f)} ${L("Punkte","points")}</span>`}${f._rank?`<span class="chip">${L("Platz","Rank")} ${f._rank}</span>`:""}${web?`<a class="small" href="${esc(web)}" target="_blank" rel="noopener noreferrer">Website</a>`:""}</div>
+    <div class="row">${standChip(f)}${typeof forschungChip==="function"?forschungChip(f):""}${f._out?"":`<span class="chip">${scoreTxt(f)} ${L("Punkte","points")}</span>`}${f._rank?`<span class="chip">${L("Platz","Rank")} ${f._rank}</span>`:""}${web?`<a class="small" href="${esc(web)}" target="_blank" rel="noopener noreferrer">Website</a>`:""}</div>
     ${tx(f,"fit_signal")?`<p style="margin:0">${esc(tx(f,"fit_signal"))}</p>`:""}
     ${isSim()?`<div class="row">${standChip(f)}<span class="sim-st">${I.check}${L("Von der Automatik entschieden","Decided by the automation")}</span></div>${warumF(f)}`:`<div class="row"><label class="f"><span>Status</span><select data-ch="status" data-id="${id}">${opts(STATUS(),f.status||"ziel")}</select></label>${f.status==="kontakt"?`<label class="f"><span>${L("Stand im Gespräch","Conversation stage")}</span><select data-ch="stufe" data-id="${id}">${opts(STUFEN.map(s=>[s,lbl(s)]),f.stufe||"Angesprochen")}</select></label>`:""}</div>`}
     <div><span class="lbl2">${L("Ansprechpersonen","Contacts")} (${ap.length})</span>
@@ -384,7 +383,7 @@ function vDashboard(){ const st=lernStats(), rows=st.rows.filter(r=>r.q!=="echt"
   const qt=k=>{ const r=rows.filter(x=>weekOfStr(x.datum)===k); return r.length?Math.round(r.filter(isPos).length/r.length*100):0 };
   const cs=wk.map(cnt), qs=wk.map(qt), mxC=Math.max(1,...cs);
   const verlauf=cs.some(v=>v>0)?`<section class="part dc-block dv-b"><h2 class="dc-h dc-h2">${L("Verlauf je Kalenderwoche","Per calendar week")}</h2><div class="dv-cols" role="img" aria-label="${L("Kontakte und positive Quote der letzten Wochen","Contacts and positive rate of recent weeks")}: ${wk.map((k,i)=>L("KW","Wk")+" "+k.slice(-2)+" "+cs[i]+" / "+qs[i]+" %").join(", ")}">${wk.map((k,i)=>`<div class="dv-c"><span class="small muted">${cs[i]}</span><i style="height:${Math.max(3,Math.round(cs[i]/mxC*56))}px"></i><span class="small">${qs[i]} %</span><span class="small muted">${L("KW","Wk")} ${esc(k.slice(-2))}</span></div>`).join("")}</div><p class="small muted" style="margin:6px 0 0">${L("Balken = Kontakte je Woche, darunter die positive Quote.","Bars = contacts per week, below the positive rate.")}</p></section>`:"";
-  return heroHtml()+kp+wandel+lern+exp+prot+verlauf }
+  return heroHtml()+kp+(typeof forschungStreifen==="function"?forschungStreifen():"")+wandel+lern+exp+prot+verlauf }
 
 /* ---------- Rendern ---------- */
 function render(){ compute(); const TT=TITEL(), v=TT[VIEW]?VIEW:"heute";
@@ -396,8 +395,8 @@ function render(){ compute(); const TT=TITEL(), v=TT[VIEW]?VIEW:"heute";
   if(!loaded){ $("#view").innerHTML=`<p class="empty">${esc(render.msg?render.msg():L("Daten werden geladen …","Loading data …"))}</p>`; return }
   const act=document.activeElement, keep=act&&["zf-q","pa-q"].includes(act.id)?act.id:null, pos=keep?act.selectionStart:0;
   if(HR.timer) heroStop();
-  $("#view").innerHTML={heute:vHeute,dashboard:vDashboard,wochenrunde:vWochenrunde,zielfirmen:vZielfirmen,shortlist:vShortlist,funnel:vFunnel,forschung:vForschung,baukasten:vBaukasten,postausgang:vPostausgang,einstellungen:vEinstellungen}[v]();
-  if(v==="forschung"&&typeof forschungInit==="function") forschungInit();
+  if(typeof forschungLaden==="function") forschungLaden();
+  $("#view").innerHTML={heute:vHeute,dashboard:vDashboard,wochenrunde:vWochenrunde,zielfirmen:vZielfirmen,shortlist:vShortlist,funnel:vFunnel,baukasten:vBaukasten,postausgang:vPostausgang,einstellungen:vEinstellungen}[v]();
   if(v==="baukasten"&&typeof baukastenInit==="function") baukastenInit();
   if(v==="dashboard") heroInit();
   notifUpdate();
