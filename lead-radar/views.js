@@ -1,6 +1,8 @@
 /* views.js – alle Ansichten (Heute, Wochenrunde, Zielfirmen, Shortlist, Automatik (Route funnel), Postausgang, Einstellungen), Dialoge und render(). */
 /* ---------- Ansichten ---------- */
-const TITEL=()=>({heute:[L("Heute","Today"),L("Was jetzt dran ist. Alles andere läuft von selbst.","What needs doing now. Everything else runs by itself.")],
+const TITEL=()=>({forschung:[L("Forschung","Research"),L("Wie viel Forschung und Förderung es je Branche gibt und ob es mehr wird.","How much research and funding each industry gets, and whether it is growing.")],
+  baukasten:[L("Mail-Baukasten","Email builder"),L("So entsteht eine Mail aus Bausteinen. Person wählen, Bausteine ansehen, ändern.","How an email is built from blocks. Pick a person, see the blocks, change them.")],
+  heute:[L("Heute","Today"),L("Was jetzt dran ist. Alles andere läuft von selbst.","What needs doing now. Everything else runs by itself.")],
   dashboard:[L("Dashboard","Dashboard"),L("Was der Radar gerade tut und lernt. Zum Anschauen für alle.","What the radar is doing and learning right now. For everyone to look at.")],
   wochenrunde:[L("Wochenrunde","Weekly round"),L("Einmal pro Woche alle Firmen nacheinander durchgehen.","Go through all companies one after the other, once a week.")],
   zielfirmen:[L("Zielfirmen","Target companies"),L("Firmen in Hessen, sortiert nach Passung. Ein Klick öffnet das Firmenprofil.","Companies in Hesse, sorted by fit. A click opens the company profile.")],
@@ -10,8 +12,8 @@ const TITEL=()=>({heute:[L("Heute","Today"),L("Was jetzt dran ist. Alles andere 
   einstellungen:[L("Einstellungen","Settings"),L("Team, Automatik, Simulation und Regeln.","Team, automation, simulation and rules.")]});
 function navHtml(){ const pa=OB.drafts.length+OB.approved.length, wrO=wrPool().filter(f=>!wrDone(f)).length, a=(v,t,tag)=>`<a href="#${v}" data-v="${v}"${v===VIEW?' aria-current="page"':""}>${esc(t)}${tag?`<span class="tag">${esc(tag)}</span>`:""}</a>`;
   return `<div class="navg first">${L("Überblick","Overview")}</div>${a("heute",L("Heute","Today"))}${a("dashboard",L("Dashboard","Dashboard"))}${a("wochenrunde",L("Wochenrunde","Weekly round"),wrO&&signale().length?L("neu","new"):"")}
-  <div class="navg">${L("Firmen","Companies")}</div>${a("zielfirmen",L("Zielfirmen","Target companies"))}${a("shortlist","Shortlist")}${a("funnel","Funnel")}
-  <div class="navg">${L("Ansprache","Outreach")}</div>${a("postausgang",L("Postausgang","Outbox"),pa||"")}
+  <div class="navg">${L("Firmen","Companies")}</div>${a("zielfirmen",L("Zielfirmen","Target companies"))}${a("shortlist","Shortlist")}${a("funnel","Funnel")}${a("forschung",L("Forschung","Research"))}
+  <div class="navg">${L("Ansprache","Outreach")}</div>${a("baukasten",L("Mail-Baukasten","Email builder"))}${a("postausgang",L("Postausgang","Outbox"),pa||"")}
   <div class="navg">${L("Mehr","More")}</div>${a("einstellungen",L("Einstellungen","Settings"))}` }
 function nextRun(){ const n=new Date(); let d=new Date(); const early=n.getHours()<7||(n.getHours()===7&&n.getMinutes()<15); if(!(early&&d.getDay()%6)){ do{ d.setDate(d.getDate()+1) }while(d.getDay()%6===0) } return iso(d) }
 const laufTag=d=>[1,3,5].includes(new Date(d+"T12:00:00").getDay())?L("Erweiterung (neue Firmen)","Expansion (new companies)"):L("Aktualisierung (Tiefenrecherchen, Pflege)","Update (deep dives, upkeep)");
@@ -388,7 +390,9 @@ function render(){ compute(); const TT=TITEL(), v=TT[VIEW]?VIEW:"heute";
   if(!loaded){ $("#view").innerHTML=`<p class="empty">${esc(render.msg?render.msg():L("Daten werden geladen …","Loading data …"))}</p>`; return }
   const act=document.activeElement, keep=act&&["zf-q","pa-q"].includes(act.id)?act.id:null, pos=keep?act.selectionStart:0;
   if(HR.timer) heroStop();
-  $("#view").innerHTML={heute:vHeute,dashboard:vDashboard,wochenrunde:vWochenrunde,zielfirmen:vZielfirmen,shortlist:vShortlist,funnel:vFunnel,postausgang:vPostausgang,einstellungen:vEinstellungen}[v]();
+  $("#view").innerHTML={heute:vHeute,dashboard:vDashboard,wochenrunde:vWochenrunde,zielfirmen:vZielfirmen,shortlist:vShortlist,funnel:vFunnel,forschung:vForschung,baukasten:vBaukasten,postausgang:vPostausgang,einstellungen:vEinstellungen}[v]();
+  if(v==="forschung"&&typeof forschungInit==="function") forschungInit();
+  if(v==="baukasten"&&typeof baukastenInit==="function") baukastenInit();
   if(v==="dashboard") heroInit();
   notifUpdate();
   if(keep){ const el=document.getElementById(keep); if(el){ el.focus(); try{ el.setSelectionRange(pos,pos) }catch(e){} } }
