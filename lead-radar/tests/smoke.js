@@ -21,7 +21,9 @@ const mock=`(()=>{const store=(${SEED})(); window.__store=store;
     for(const f of ['entwurf','versendet','antwort','geplant','gespraeche']){ await p.click(`.mc-fol [data-pa="${f}"]`); chk(await p.$('.mc-fol [data-pa="'+f+'"][aria-pressed="true"]'),'Ordner '+f) }
     await p.click('.mc-i'); await p.waitForTimeout(100);
     chk(await p.evaluate(()=>document.querySelectorAll('.mc-read .mc-m').length>1&&!!document.querySelector('.mc-read .mc-m.ein')),'Verlauf zeigt keine Antwort im Thread');
+    chk(await p.evaluate(()=>{ const g=[...document.querySelectorAll('.mc-gh')].map(x=>x.textContent); document.querySelector('.mc-fol [data-pa="gespraeche"]').click(); const o=[...document.querySelectorAll('.mc-sec span')].map(x=>x.textContent), ks=PA_ST().map(s=>s[3]), ix=o.map(t=>ks.indexOf(t)); return g.length===5&&o.length>1&&ix.every((v,i)=>v>=0&&(!i||v>ix[i-1])) }),'Gruppen oder Reihenfolge im Ordner Gespräche falsch');
     await snap('sim-postausgang');
+    await p.evaluate(()=>{ location.hash='#einstellungen' }); await p.waitForTimeout(120); chk(await p.evaluate(()=>document.querySelectorAll('.ios .ios-sw').length>=4&&!!document.getElementById('a-ki_entwuerfe')),'Einstellungen ohne Schalter');
     /* Anrede und Gruß der Entwürfe */
     chk(await p.evaluate(()=>{ const v=OB.drafts.filter(m=>m.kanal==="mail"&&m.virtuell); return v.length>0&&v.every(m=>/^Sehr geehrte(r Herr| Frau) \S/.test(m.text)&&m.text.includes("Liebe Grüße")&&m.text.includes("Team 3")) }),'Anrede oder Gruß falsch');
     /* Glocke */

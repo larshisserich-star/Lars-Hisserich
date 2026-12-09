@@ -13,6 +13,7 @@ document.addEventListener("change",async e=>{ const t=e.target;
     if(st==="wv") f.wiedervorlage=plus(30); if(st==="kontakt"&&!f.stufe) f.stufe="Angesprochen"; if(st==="shortlist") await request(f);
     (f.updates=f.updates||[]).push({id:uid("u"),datum:today(),wer:ICH||"",kanal:"Notiz",text:"Status: "+(STATUS().find(s=>s[0]===st)||[0,st])[1]}); return saveF(f,f.name+": "+name) } });
 document.addEventListener("click",async e=>{
+  const stp=e.target.closest("[data-step]"); if(stp){ const inp=document.getElementById(stp.dataset.for); if(inp){ const st=+inp.step||1, lo=inp.min===""?-Infinity:+inp.min, hi=inp.max===""?Infinity:+inp.max; inp.value=+Math.min(hi,Math.max(lo,(+inp.value||0)+st*+stp.dataset.step)).toFixed(4) } return }
   const lg=e.target.closest("[data-lang]"); if(lg){ LANG=lg.dataset.lang; try{ localStorage.setItem("lr-lang",LANG) }catch(x){} if(DLG&&$("#dlg").open) $("#dlg-c").innerHTML=dlgHtml(); return render() }
   const md=e.target.closest("[data-mode]"); if(md){ MODE=md.dataset.mode==="sim"?"sim":"echt"; try{ localStorage.setItem("lr-mode",MODE) }catch(x){} RESET_ARM=0; if(DLG&&$("#dlg").open) $("#dlg").close(); return render() }
   const hf=e.target.closest("[data-hf]"); if(hf){ HR.f=hf.dataset.hf; return heroApplyFilter() }
