@@ -250,7 +250,7 @@ async function markReply(m){ const f=F.find(x=>x.id===m.firma_id); if(!(await sa
   if(f){ if(m.person_key) setK(f,m.person_key,"Antwort erhalten"); (f.updates=f.updates||[]).push({id:uid("u"),datum:today(),wer:ICH||"",kanal:m.kanal==="mail"?"E-Mail":"LinkedIn",text:`Antwort${m.person?" von "+m.person:""} erhalten.`}); return saveF(f,L("Antwort vermerkt","Reply noted")) } render() }
 
 /* ---------- Lernen (Formeln: docs/ARCHITEKTUR.md, Parameter: config.js → LERNEN) ---------- */
-const ERG={absage:["off","x","Absage","Declined"],spaeter:["","clock","Später","Later"],rueckfrage:["","q","Rückfrage","Question"],interesse:["acc","check","Interesse","Interest"],termin:["acc","check","Termin","Appointment"],falsche_person:["off","x","Falsche Person","Wrong person"],keine:["off","dot","Keine Antwort","No reply"]};
+const ERG={absage:["off","x","Absage","Declined"],spaeter:["","clock","Später","Later"],rueckfrage:["","q","Rückfrage","Question"],interesse:["acc","check","Interesse","Interest"],termin:["acc","check","Termin","Appointment"],falsche_person:["off","x","Falsche Person","Wrong person"],keine:["off","dot","Keine Antwort","No reply"],abwesend:["off","clock","Abwesend","Away"],unzustellbar:["warn","x","Unzustellbar","Undeliverable"],zusage:["acc","check","Zusage","Commitment"]};
 const ergChip=e=>{ const x=ERG[e]; return x?chip(x[0],x[1],L(x[2],x[3])):"" };
 const PERS={vielbeschaeftigt:["vielbeschäftigt","busy"],offen:["offen","open"],skeptisch:["skeptisch","skeptical"],nicht_zustaendig:["nicht zuständig","not responsible"],spaeter:["später","later"]};
 const persLbl=t=>PERS[t]?L(PERS[t][0],PERS[t][1]):String(t||"");

@@ -47,7 +47,25 @@ const SIM={
   /* Annahmen, wie Mail-Qualität und Passung die Chancen verschieben (Faktor auf positive Ergebnisse) */
   annahmen:{qualitaet_ab_8:1.4,qualitaet_unter_6:.6,angebot_passt_zum_bereich:1.3,konkreter_aufhaenger:1.3,mittelhessen:1.15},
   antwort_nach_tagen:[0,3],            /* simulierte Antworten kommen 0–3 Tage nach dem Versand */
-  max_runden:4                         /* höchstens so viele Hin-und-her-Nachrichten pro Gespräch */
+  max_runden:4,                        /* höchstens so viele Hin-und-her-Nachrichten pro Gespräch */
+  /* Erweiterung Autonomie-Test (nur Simulation, alles Annahmen; Skript W und prompts/simulation.md Schritte 2a–2c, 3, 8, 9) */
+  adresse:{ok:.92,unsicher:.05,ungueltig:.03},      /* Adressprüfung vor Versand (Würfel): ungültig = nicht senden, nächste Person */
+  kritiker_min:6,                                   /* Kritiker (Haiku) unter dieser Punktzahl 0–10: einmal neu schreiben, danach nehmen */
+  neue_ergebnisse:{abwesend:.06,unzustellbar:.03},  /* Anteil am Antwort-Würfel; die übrigen Ergebnisse werden entsprechend verkleinert */
+  abwesend_tage:[3,14],                             /* Rückkehr der Abwesenheitsnotiz in so vielen Tagen; Wiedervorlage = Rückkehr + 2 Tage */
+  saison:[                                          /* Antwortfaktor je Zeitraum (von/bis als MM-TT); erster Treffer gilt, sonst normal 1,0 */
+    {von:"12-24",bis:"01-06",faktor:.5,text:"Ferien zwischen den Jahren"},
+    {von:"03-18",bis:"03-31",faktor:.8,text:"Quartalsende"},
+    {von:"06-17",bis:"06-30",faktor:.8,text:"Quartalsende"},
+    {von:"09-17",bis:"09-30",faktor:.8,text:"Quartalsende"},
+    {von:"12-10",bis:"12-23",faktor:.8,text:"Quartalsende"},
+    {von:"07-01",bis:"08-31",faktor:.85,text:"Sommerferien"},
+    {von:"04-13",bis:"04-24",faktor:1.1,text:"Semesterstart Sommersemester"},
+    {von:"10-12",bis:"10-23",faktor:1.1,text:"Semesterstart Wintersemester"}],
+  saison_normal:1.0,
+  kapazitaet:{teams:6,max_laufende_gespraeche:8},   /* ab teams-1 Zusagen: Tageslimit halbieren; ab teams: Versand für Bereiche mit Projektaussicht anhalten */
+  tageslimit:20,                                    /* Obergrenze je Tag, wenn einstellungen/automatik fehlt (Standard: A_DEF.sim_tageslimit) */
+  grenzen_test:{tag:"Freitag",lauf:"16:43",stufen:["Nur Entwurf, Mensch sendet","Entwurf direkt im Postfach, Mensch sendet","Versand nach Freigabe je Mail","Versand automatisch bis Tageslimit"]}
 };
 
 /* Lernen aus Ergebnissen (Simulation und echt). Siehe docs/ARCHITEKTUR.md → Lernen. */

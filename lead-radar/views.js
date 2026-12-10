@@ -1,6 +1,7 @@
 /* views.js – alle Ansichten (Heute, Wochenrunde, Zielfirmen, Shortlist, Automatik (Route funnel), Postausgang, Einstellungen), Dialoge und render(). */
 /* ---------- Ansichten ---------- */
 const TITEL=()=>({firma:(typeof firmaTitel==="function"?firmaTitel():["Firma",""]),baukasten:[L("So entstehen Mails","How emails are built"),L("Veranschaulichung: wie die Automatik eine Mail aus Bausteinen zusammensetzt.","Demonstration: how the automation assembles an email from blocks.")],
+  wochenbericht:[L("Wochenbericht","Weekly report"),L("Was diese Woche passiert ist.","What happened this week.")],grenzen:[L("Grenzen","Limits"),L("Wie weit die Automatik gehen darf.","How far the automation may go.")],
   heute:[L("Heute","Today"),L("Was jetzt dran ist. Alles andere läuft von selbst.","What needs doing now. Everything else runs by itself.")],
   dashboard:[L("Dashboard","Dashboard"),L("Was der Radar gerade tut und lernt. Zum Anschauen für alle.","What the radar is doing and learning right now. For everyone to look at.")],
   wochenrunde:[L("Wochenrunde","Weekly round"),L("Einmal pro Woche alle Firmen nacheinander durchgehen.","Go through all companies one after the other, once a week.")],
@@ -10,6 +11,7 @@ const TITEL=()=>({firma:(typeof firmaTitel==="function"?firmaTitel():["Firma",""
   postausgang:[L("Postausgang","Outbox"),L("Entwürfe, Versand und Antworten an einem Ort.","Drafts, sending and replies in one place.")],
   einstellungen:[L("Einstellungen","Settings"),L("Team, Automatik, Simulation und Regeln.","Team, automation, simulation and rules.")]});
 function navHtml(){ const pa=OB.drafts.length+OB.approved.length, wrO=wrPool().filter(f=>!wrDone(f)).length, a=(v,t,tag)=>`<a href="#${v}" data-v="${v}"${v===VIEW?' aria-current="page"':""}>${esc(t)}${tag?`<span class="tag">${esc(tag)}</span>`:""}</a>`;
+  if(MODE==="sim"&&typeof laborNav==="function") return laborNav(a,pa);
   return `<div class="navg first">${L("Überblick","Overview")}</div>${a("heute",L("Heute","Today"))}${a("dashboard",L("Dashboard","Dashboard"))}${a("wochenrunde",L("Wochenrunde","Weekly round"),wrO&&signale().length?L("neu","new"):"")}
   <div class="navg">${L("Firmen","Companies")}</div>${a("zielfirmen",L("Zielfirmen","Target companies"))}${a("shortlist","Shortlist")}${a("funnel","Funnel")}
   <div class="navg">${L("Ansprache","Outreach")}</div>${a("postausgang",L("Postausgang","Outbox"),pa||"")}
@@ -210,7 +212,7 @@ function vPostausgang(){ const q=fold(PA.q), sent=N.filter(m=>m.status==="versen
     ...(sim?{entwurf:L("Alles hier hat die Automatik erstellt. Nichts ist zu bedienen, nichts verlässt die Seite.","The automation created everything here. Nothing to operate, nothing leaves this page."),versendet:L("Alles hat die Simulation automatisch versendet. Nichts verlässt die Seite.","The simulation sent all of this automatically. Nothing leaves this page.")}:{}),
     geplant:L("Alle geplanten Folgemails mit Datum, auch zukünftige. Fällige erscheinen als Entwurf. Höchstens 2 Nachfassen je Person.","All planned follow-ups with date, including future ones. Due ones appear as drafts. At most 2 follow-ups per person.")}[t[0]]||"";
   const lastOut=sel&&sel.ms?[...sel.ms].reverse().find(m=>m.richtung!=="ein"&&["entwurf","freigegeben","versendet"].includes(m.status)):null, act=sim&&sel&&!sel.ms?simSt(sel):sel&&!sel.ms&&!(sel.faellig_am&&!sel.status)?msgAct(sel):lastOut?msgAct(lastOut):"", editable=!sim&&sel&&!sel.ms&&!sel.faellig_am&&["entwurf"].includes(sel.status);
-  const rib=`<div class="mc-rib" role="toolbar" aria-label="${L("Befehle","Commands")}">${act?act:`<span class="small mc-ribh">${L("Nachricht auswählen, dann stehen hier die Befehle.","Select a message to see its commands here.")}</span>`}${editable?`<button type="button" class="btn sm" data-act="pa-edit" aria-pressed="${!!PA.edit}">${L(PA.edit?"Fertig":"Bearbeiten",PA.edit?"Done":"Edit")}</button>`:""}<span class="mc-sp"></span>${t[0]==="antwort"?`<select id="pa-e" aria-label="${L("Ergebnis","Result")}">${opts([["",L("Alle Ergebnisse","All results")],...["absage","spaeter","rueckfrage","interesse","termin","falsche_person"].map(k=>[k,L(ERG[k][2],ERG[k][3])])],PA.e||"")}</select>`:""}<input type="search" id="pa-q" placeholder="${L("Firma, Person oder Betreff","Company, person or subject")}" aria-label="${L("Suchen","Search")}" value="${esc(PA.q)}"></div>`;
+  const rib=`<div class="mc-rib" role="toolbar" aria-label="${L("Befehle","Commands")}">${act?act:`<span class="small mc-ribh">${L("Nachricht auswählen, dann stehen hier die Befehle.","Select a message to see its commands here.")}</span>`}${editable?`<button type="button" class="btn sm" data-act="pa-edit" aria-pressed="${!!PA.edit}">${L(PA.edit?"Fertig":"Bearbeiten",PA.edit?"Done":"Edit")}</button>`:""}<span class="mc-sp"></span>${t[0]==="antwort"?`<select id="pa-e" aria-label="${L("Ergebnis","Result")}">${opts([["",L("Alle Ergebnisse","All results")],...["absage","spaeter","rueckfrage","interesse","termin","falsche_person","abwesend","unzustellbar"].map(k=>[k,L(ERG[k][2],ERG[k][3])])],PA.e||"")}</select>`:""}<input type="search" id="pa-q" placeholder="${L("Firma, Person oder Betreff","Company, person or subject")}" aria-label="${L("Suchen","Search")}" value="${esc(PA.q)}"></div>`;
   const grp=[[L(sim?"Automatik":"Vorbereiten",sim?"Automation":"Prepare"),sim?["entwurf"]:["entwurf","freigegeben"]],[L("Unterwegs","On the way"),["versendet","geplant"]],[L("Rückmeldung","Feedback"),["antwort"]],[L("Gespräche","Conversations"),["gespraeche"]],[L("Archiv","Archive"),["verworfen"]]];
   const fol=`<nav class="mc-fol" aria-label="${L("Ordner nach Funnel-Stufe","Folders by funnel stage")}">${grp.map(([gl,ks])=>`<div class="mc-grp" role="group" aria-label="${esc(gl)}"><span class="mc-gh" aria-hidden="true">${esc(gl)}</span>${ks.map(k=>tabs.find(x=>x[0]===k)).map(([k,l,a,ic])=>`<button type="button" data-pa="${k}" aria-pressed="${k===t[0]}">${I[ic]}<span class="mc-fn">${esc(l)}</span><span class="mc-fc">${a.length}</span></button>`).join("")}</div>`).join("")}</nav>`;
   let pk_="", rows=list.map(x=>{ let h=""; if(isT){ const k=paStufe(x); if(k!==pk_){ pk_=k; const s=PA_ST().find(y=>y[0]===k); h=`<li class="mc-sec" role="presentation"><span>${I[s[2]]}${esc(s[3])}</span><b>${list.filter(y=>paStufe(y)===k).length}</b></li>` } } return h+paItem(x,selK,t[0]) }).join("");
@@ -372,7 +374,7 @@ function vDashboard(){ const sim=MODE==="sim", LS=lsM(), PROT=protM(), trn=sim?T
   return heroHtml()+kp+woche+lernen+wo+prot+verlauf }
 
 /* ---------- Rendern ---------- */
-function render(){ compute(); const TT=TITEL(), v=TT[VIEW]?VIEW:"heute";
+function render(){ if(MODE!=="sim"&&(VIEW==="wochenbericht"||VIEW==="grenzen")){ VIEW="heute"; try{ history.replaceState(null,"","#heute") }catch(e){} } compute(); const TT=typeof laborTitel==="function"?laborTitel(TITEL()):TITEL(), v=TT[VIEW]?VIEW:"heute";
   const sb=$("#simbar"); sb.hidden=MODE!=="sim"; sb.innerHTML=MODE==="sim"?I.dot+esc(L("Simulationsmodus: Versand, Antworten und Gespräche sind generiert. Nichts davon ist echt oder verlässt die Seite.","Simulation mode: sending, replies and conversations are generated. None of it is real or leaves this page.")):"";
   document.querySelectorAll("[data-mode]").forEach(b=>{ b.setAttribute("aria-pressed",String(b.dataset.mode===MODE)); b.textContent=b.dataset.mode==="sim"?L("Simulation","Simulation"):L("Echt","Real") });
   document.documentElement.lang=LANG; $("#v-title").textContent=TT[v][0]; $("#v-sub").textContent=TT[v][1]; $("#crumb").textContent=TT[v][0]; document.title="JLU Lead-Radar · "+TT[v][0];
@@ -382,7 +384,8 @@ function render(){ compute(); const TT=TITEL(), v=TT[VIEW]?VIEW:"heute";
   const act=document.activeElement, keep=act&&["zf-q","pa-q"].includes(act.id)?act.id:null, pos=keep?act.selectionStart:0;
   if(HR.timer) heroStop();
   if(typeof forschungLaden==="function") forschungLaden();
-  $("#view").innerHTML={firma:vFirma,heute:vHeute,dashboard:vDashboard,wochenrunde:vWochenrunde,zielfirmen:vZielfirmen,shortlist:vShortlist,funnel:vFunnel,baukasten:vBaukasten,postausgang:vPostausgang,einstellungen:vEinstellungen}[v]();
+  if(typeof laborRender==="function") laborRender();
+  $("#view").innerHTML={firma:vFirma,heute:vHeute,dashboard:vDashboard,wochenrunde:vWochenrunde,zielfirmen:vZielfirmen,shortlist:vShortlist,funnel:vFunnel,baukasten:vBaukasten,postausgang:vPostausgang,einstellungen:vEinstellungen,wochenbericht:vWochenbericht,grenzen:vGrenzen}[v]();
   if(v==="baukasten"&&typeof baukastenInit==="function") baukastenInit();
   if(v==="dashboard") heroInit();
   notifUpdate();

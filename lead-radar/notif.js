@@ -1,6 +1,6 @@
 /* notif.js – Benachrichtigungen (Glocke oben rechts): neue Antworten, fällige Folgemails, neue Signale.
    „Gelesen“ merkt sich nur dieser Browser (localStorage), je Modus getrennt. Nichts davon geht in die Datenbank. */
-const NOTIF_ERG={absage:["Absage","Declined"],spaeter:["Später","Later"],rueckfrage:["Rückfrage","Question"],interesse:["Interesse","Interested"],termin:["Termin","Appointment"],falsche_person:["Falsche Person","Wrong person"],zusage:["Zusage","Commitment"]};
+const NOTIF_ERG={absage:["Absage","Declined"],spaeter:["Später","Later"],rueckfrage:["Rückfrage","Question"],interesse:["Interesse","Interested"],termin:["Termin","Appointment"],falsche_person:["Falsche Person","Wrong person"],zusage:["Zusage","Commitment"],abwesend:["Abwesend","Away"],unzustellbar:["Unzustellbar","Undeliverable"]};
 const NOTIF_ART={folgemail:["Folgemail","Follow-up"],nachfass:["Nachfassen","Follow-up"],wiedervorlage:["Wiedervorlage","Resubmission"],weiterleitung:["Weiterleitung","Forwarding"],antwort:["Antwort","Reply"]};
 const nSeenKey=()=>"lr-seen-"+(MODE==="sim"?"sim":"echt");
 function nSeen(){ try{ return new Set(JSON.parse(localStorage.getItem(nSeenKey())||"[]")) }catch(e){ return new Set() } }

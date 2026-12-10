@@ -43,6 +43,6 @@ document.addEventListener("input",e=>{ if(e.target.id==="su-in"){ SU.q=e.target.
 document.addEventListener("click",e=>{ if(!e.target.closest) return; const o=e.target.closest("[data-su]"); if(o&&SU.open){ e.preventDefault(); return suRun(+o.dataset.su) }
   if(e.target.closest("[data-su-open]")){ e.preventDefault(); return suOpen() } if(SU.open&&e.target.id==="su") suClose() });
 function suKnopf(){ const bar=document.querySelector(".topbar"); if(!bar||document.getElementById("su-btn")) return; const b=document.createElement("button"); b.type="button"; b.id="su-btn"; b.className="su-btn"; b.setAttribute("data-su-open","");
-  b.setAttribute("aria-label",L("Suchen (Strg K)","Search (Ctrl K)")); b.innerHTML=`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg><span>${L("Suchen","Search")}</span><kbd>Strg K</kbd>`;
+  b.setAttribute("aria-label",L("Suchen (Strg K)","Search (Ctrl K)")); b.innerHTML=`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg><span class="su-t">${L("Firma, Person oder Mail suchen","Search company, person or mail")}</span><kbd>Strg K</kbd>`;
   const m=bar.querySelector(".mode"); bar.insertBefore(b,m||bar.firstChild.nextSibling) }
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",suKnopf); else suKnopf();
