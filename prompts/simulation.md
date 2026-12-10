@@ -168,6 +168,7 @@ Am Ende kurz zusammenfassen: Simulation an/aus, neue simulierte Versendungen (vo
 Mail: „Sehr geehrte Frau Nachname,“ / „Sehr geehrter Herr Nachname,“ (nie Vorname, nie „Guten Tag“); Gruß „Liebe Grüße“, darunter „Team 3“. LinkedIn: „Guten Tag Frau/Herr Nachname,“. Ist das Geschlecht unklar: „Sehr geehrte Damen und Herren,“ (Mail) bzw. „Guten Tag,“.
 
 ## Inhalt der Mails (gilt für Erstmail, Nachfassen und Antworten)
+- **Fokus Vertrieb:** Die Professur ist stark in Vertriebsmanagement und persönlichem Verkauf (Mitglied der University Sales Center Alliance, USCA). Nur diese Stärke herausstellen: Verkaufsteam, Vertriebssteuerung, Vertriebsnachwuchs. Keine Marketing-Themen als Argument; Angebotsnamen bleiben, der Nutzen ist auf den Vertrieb bezogen.
 - **Vorteile statt Fähigkeiten:** Nie nur sagen, was die Professur kann. Sagen, was der Firma der Vorteil bringt und was ihr ohne das fehlt (z. B. „Stelle schneller besetzt statt monatelang offen“).
 - **HR** will Stellen schnell mit passenden Personen besetzen: Tempo und Vorauswahl betonen. **Vertrieb** will gut ausgebildete Leute, die zum Team passen: Qualität und Passung betonen, Fehlbesetzung kostet Zeit und Kunden.
 - **Partnerprogramm:** Die Professur versteht sich als Partnerprogramm zwischen Universität und Unternehmen; Partner bekommen laufend Neues (Ideen, Wissen, Nachwuchs). Belegte Fakten stehen in `lernen/wissen`; nichts dazuerfinden.
