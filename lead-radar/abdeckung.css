@@ -1,1 +1,18 @@
-/* abdeckung.css */
+/* abdeckung.css – Kacheln Abdeckung, Regelkarten, Entwurfsprüfung. Nur Tokens. */
+.ab-reg{margin:0 0 14px} .ab-rh{font-size:15px;margin:0 0 8px}
+.ab-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.ab-tile{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);display:flex;flex-direction:column;gap:2px;cursor:default}
+.ab-tile.ab-voll{border-color:var(--accent);background:var(--accent-soft)}
+.ab-tile.ab-teil{border-color:var(--accent)}
+.ab-tile.ab-nie{border-style:dashed;color:var(--muted)}
+.ab-n{font-weight:600} .ab-s{font-size:14px} .ab-c{color:var(--muted)}
+.ab-leg{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 6px}
+.ab-meta{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 0}
+.ab-card .dl-cr{display:grid;grid-template-columns:90px 1fr 48px 60px;gap:8px;align-items:center}
+.ab-pruef{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.ab-ph{color:var(--muted);margin:0 0 6px;font-weight:600}
+.ab-text{line-height:1.6}
+.ab-mark{background:var(--accent-soft);color:var(--ink);border-radius:3px;padding:0 2px}
+.ab-chg{background:var(--warn-soft);border-bottom:2px solid var(--warn);border-radius:3px}
+.ab-chgl{color:var(--warn);font-weight:600}
+.ab-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}

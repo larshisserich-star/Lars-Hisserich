@@ -279,7 +279,7 @@ function lernDaten(){ const sim=MODE==="sim", fm=new Map(FR.map(f=>[f.id,f])), l
   return rows }
 /* Basisquote und je Merkmalswert: n, geglättete Quote (pos + k·basis)/(n + k), Abweichung zur Basis. Zwischengespeichert. */
 function lernStats(){ if(LS_C&&LS_C.tag===today()&&LS_C.mode===MODE) return LS_C; const rows=lernDaten(), k=LERNEN.glaettung, map={}; let W=0,P=0; rows.forEach(r=>{ W+=r.w; P+=r.w*r.y }); const base=W?P/W:0;
-  const add=(mk,v,r)=>{ if(!v) return; const key=mk+"|"+v, e=map[key]||(map[key]={merkmal:mk,wert:v,n:0,w:0,p:0}); e.n++; e.w+=r.w; e.p+=r.w*r.y };
+  const add=(mk,v,r)=>{ if(!v) return; const key=mk+"|"+v, e=map[key]||(map[key]={merkmal:mk,wert:v,n:0,w:0,p:0,pos:0}); e.n++; if(r.y>=1) e.pos++; e.w+=r.w; e.p+=r.w*r.y };
   rows.forEach(r=>LERNEN.merkmale.forEach(mk=>{ if(mk==="angebot") (r.m.angebot||[]).forEach(a=>add("angebot",a,r)); else add(mk,r.m[mk],r) }));
   Object.values(map).forEach(e=>{ e.roh=e.w?e.p/e.w:0; e.quote=(e.p+k*base)/(e.w+k); e.abw=base>0?(e.quote-base)/base:0; e.zus=e.abw*LERNEN.faktor });
   return LS_C={tag:today(),mode:MODE,rows,n:rows.length,base,map,list:Object.values(map)} }
