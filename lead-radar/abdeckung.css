@@ -1,7 +1,7 @@
 /* abdeckung.css – Kacheln Abdeckung, Regelkarten, Entwurfsprüfung. Nur Tokens. */
 .ab-reg{margin:0 0 14px} .ab-rh{font-size:15px;margin:0 0 8px}
 .ab-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
-.ab-tile{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);display:flex;flex-direction:column;gap:2px;cursor:default}
+.ab-tile{border:1px solid var(--line);border-radius:var(--r-l);padding:10px 12px;background:var(--card);display:flex;flex-direction:column;gap:2px;cursor:default}
 .ab-tile.ab-voll{border-color:var(--accent);background:var(--accent-soft)}
 .ab-tile.ab-teil{border-color:var(--accent)}
 .ab-tile.ab-nie{border-style:dashed;color:var(--muted)}

@@ -1,11 +1,11 @@
 /* heute.css – Kartenstapel „Als Nächstes“ */
-.hs-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 26px;border-left:6px solid var(--warn)}
+.hs-card{background:var(--card);border:1px solid var(--quiet);border-radius:var(--r-l);box-shadow:var(--sh-1);padding:var(--sp-5) 28px;border-left:6px solid var(--warn)}
 .hs-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
 .hs-bar{margin:0 0 14px}
 .hs-t{margin:0 0 4px;font-size:1.5rem;line-height:1.25}
 .hs-f{margin:0 0 6px}
 .hs-e,.hs-s{margin:0 0 6px}
-.hs-p{margin:10px 0 16px;padding:12px 14px;background:var(--surface);border-radius:10px;white-space:normal;line-height:1.5}
+.hs-p{margin:10px 0 16px;padding:12px 14px;background:var(--surface);border-radius:var(--r-m);white-space:normal;line-height:1.6}
 .hs-act{display:flex;flex-wrap:wrap;gap:10px}
 .hs-act .btn{padding:10px 18px;font-size:1rem}
 .hs-act kbd{font:inherit;font-size:.78rem;opacity:.75;border:1px solid currentColor;border-radius:4px;padding:0 5px;margin-left:6px}

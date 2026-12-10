@@ -1,5 +1,5 @@
 /* firma.css – Firmenseite mit Zeitstrahl */
-.fm-kopf,.fm-next,.fm-box{background:var(--card);border:1px solid var(--quiet);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.fm-kopf,.fm-next,.fm-box{background:var(--card);border:1px solid var(--quiet);border-radius:var(--r-l);padding:14px 16px;margin-bottom:14px}
 .fm-next{background:var(--accent-soft);border-color:var(--accent)}
 .fm-next h2,.fm-box h2{font-size:15px;margin:0 0 10px}
 .fm-next ul,.fm-ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
@@ -14,5 +14,5 @@
 .fm-dot.warn{border-color:var(--warn);color:var(--warn)}
 .fm-dot svg.i{width:14px;height:14px}
 .fm-body{min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}
-.fm-go:focus-visible,.fm-kopf a:focus-visible,.fm-body a:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+.fm-go:focus-visible,.fm-kopf a:focus-visible,.fm-body a:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
 @media (max-width:900px){.fm-grid{grid-template-columns:minmax(0,1fr)}}

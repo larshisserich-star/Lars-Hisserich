@@ -3,7 +3,7 @@
 .ios-h1{font-size:34px;font-weight:700;letter-spacing:-.02em;margin:4px 0 18px;padding:0 4px}
 .ios-grp{margin:0 0 28px}
 .ios-t{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 7px;padding:0 16px}
-.ios-card{background:var(--card);border:1px solid var(--quiet);border-radius:14px;overflow:hidden}
+.ios-card{background:var(--card);border:1px solid var(--quiet);border-radius:var(--r-l);overflow:hidden;box-shadow:var(--sh-1)}
 .ios-fn{font-size:13px;line-height:1.4;color:var(--muted);margin:7px 0 0;padding:0 16px}
 .ios-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:48px;padding:8px 16px;position:relative;cursor:default}
 .ios-row+.ios-row{border-top:1px solid var(--quiet)}

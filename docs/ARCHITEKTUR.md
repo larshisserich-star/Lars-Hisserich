@@ -11,7 +11,7 @@ Professur in allen Texten: **„Professur für Vertriebsmanagement“** (EN „C
 | `mail.css` | Postausgang im Mailprogramm-Stil (3 Spalten, Lesebereich, Verlauf) | Aussehen des Postausgangs ändern |
 | `ios.css` | Einstellungen im iOS-Stil (Inset-Listen, Schalter, Stepper) | Aussehen der Einstellungen ändern |
 | `sim.css` | Simulationsmodus: Statuszeilen im Postausgang, Karten „Was die Automatik gerade erledigt“ (Heute) | Aussehen der Simulationsansicht ändern |
-| `dash.css` | Dashboard: Zeitleiste, Lernstand-Karten, Experimente | Aussehen des Dashboards ändern |
+| `dash.css` | Dashboard: Zeitleiste, Lernstand-Karten, Experimente | Aussehen des Dashboards ändern (Diese Woche, Gelernt mit laufenden Tests, Wo wir suchen) |
 | `core.js` | Hilfsfunktionen, Zustand, Punktzahl, Signale, Wochenrunde, Vorlagen für Entwürfe, Speichern, KI-Aufrufe, Lernen | Logik ändern |
 | `baukasten.js` + `baukasten.css` | Seite „So entstehen Mails“ (reine Veranschaulichung, schreibt nichts in die Datenbank): erster Schritt „Person und Warum“ mit Koeffizient 0–100 (`bkKoeff`, Gewichte und Tempo und Phrasenbibliothek in `config.js` → `BAUKASTEN`), danach `bausteine(f,p,opt)` mit Varianten je Baustein (zerlegt `vorlage0`; ohne Änderung gleich `vorlage(f,p).text`), `bkAssemble`, Assistent mit Fortschrittsring, große Mailfenster-Vorschau mit Schreib-Effekt, Prüfliste live, Knöpfe „Kopieren“ und „In Outlook öffnen“ (mailto), „Automatisch durchspielen“ (Person mit höchstem Koeffizienten ohne Erstkontakt, Pause, Tempo langsam/normal), KI-Umformulierung | Baukasten ändern |
 | `notif.js` | Benachrichtigungen (Glocke): neue Antworten, fällige Folgemails, Signale; „gelesen“ nur im Browser | Glocke ändern |
