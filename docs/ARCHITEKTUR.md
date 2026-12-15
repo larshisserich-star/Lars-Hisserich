@@ -3,6 +3,8 @@
 Live-Seite: https://claude.ai/artifact/8nZRrYfpZVmSMahFEVcVxE (claude.ai-Artefakt mit Datenbank `db`, Fähigkeiten `db`, `user`, `sample`).
 Professur in allen Texten: **„Professur für Vertriebsmanagement“** (EN „Chair of Sales Management“), JLU Gießen, Prof. Dr. Alexander Haas.
 
+> Weitere Seiten auf demselben Harness: `netzwerk-radar/` (kleinere Oberfläche, gleiche Datenbank) und `lobby-radar/` (Politik-Ranking für eine Lobbyagentur, eigene leere Datenbank, siehe `lobby-radar/README.md`).
+
 ## Dateien (lead-radar/)
 | Datei | Inhalt | Öffnen, wenn … |
 |---|---|---|
