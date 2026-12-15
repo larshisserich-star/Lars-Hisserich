@@ -1,4 +1,4 @@
-/* views.js – Netzwerk-Radar: Heute, Funnel, Aufgaben, Projekte, Netzwerk, Einstellungen (+ Sim-Seiten Wochenbericht, Grenzen in labor.js), Dialoge, render(). */
+/* views.js – Netzwerk-Radar: Heute, Funnel, Aufgaben, Projekte, Netzwerk, Einstellungen, Dialoge, render(). */
 /* ---------- Ansichten ---------- */
 const TITEL=()=>({firma:(typeof firmaTitel==="function"?firmaTitel():["Firma",""]),
   heute:[L("Heute","Today"),L("Was jetzt dran ist. Alles andere läuft von selbst.","What needs doing now. Everything else runs by itself.")],
@@ -8,8 +8,10 @@ const TITEL=()=>({firma:(typeof firmaTitel==="function"?firmaTitel():["Firma",""
   netzwerk:[L("Netzwerk","Network"),L("Alle Ansprechpersonen und wie weit der Kontakt ist.","All contacts and how far the contact has gone.")],
   einstellungen:[L("Einstellungen","Settings"),L("Sprache, Team, Automatik, Simulation und Regeln.","Language, team, automation, simulation and rules.")]});
 function navHtml(){ const a=(v,t,tag)=>`<a href="#${v}" data-v="${v}"${v===VIEW?' aria-current="page"':""}>${esc(t)}${tag?`<span class="tag">${esc(tag)}</span>`:""}</a>`;
-  if(MODE==="sim"&&typeof laborNav==="function") return laborNav(a);
-  return `${a("heute",L("Heute","Today"))}${a("funnel","Funnel")}${a("aufgaben",L("Aufgaben","Tasks"))}${a("projekte",L("Projekte","Projects"))}${a("netzwerk",L("Netzwerk","Network"))}${a("einstellungen",L("Einstellungen","Settings"))}` }
+  return `<div class="navg first">${L("Überblick","Overview")}</div>${a("heute",L("Heute","Today"))}
+  <div class="navg">${L("Firmen","Companies")}</div>${a("funnel","Funnel")}${a("projekte",L("Projekte","Projects"))}${a("netzwerk",L("Netzwerk","Network"))}
+  <div class="navg">${L("Arbeit","Work")}</div>${a("aufgaben",L("Aufgaben","Tasks"))}
+  <div class="navg">${L("Mehr","More")}</div>${a("einstellungen",L("Einstellungen","Settings"))}` }
 function nextRun(){ const n=new Date(); let d=new Date(); const early=n.getHours()<7||(n.getHours()===7&&n.getMinutes()<15); if(!(early&&d.getDay()%6)){ do{ d.setDate(d.getDate()+1) }while(d.getDay()%6===0) } return iso(d) }
 const laufTag=d=>[1,3,5].includes(new Date(d+"T12:00:00").getDay())?L("Erweiterung (neue Firmen)","Expansion (new companies)"):L("Aktualisierung (Tiefenrecherchen, Pflege)","Update (deep dives, upkeep)");
 const tafel=(h,p,body,pad)=>`<div class="tafel"><div class="thead"><h2>${h}</h2>${p?`<p>${p}</p>`:""}</div><div class="tbody"${pad?` style="${pad}"`:""}>${body}</div></div>`;
@@ -239,7 +241,7 @@ function openDlg(o){ DLG=o; $("#dlg-c").innerHTML=dlgHtml(); const d=$("#dlg"); 
 
 
 /* ---------- Rendern ---------- */
-function render(){ if(MODE!=="sim"&&(VIEW==="wochenbericht"||VIEW==="grenzen")){ VIEW="heute"; try{ history.replaceState(null,"","#heute") }catch(e){} } compute(); const TT=typeof laborTitel==="function"?laborTitel(TITEL()):TITEL(), v=TT[VIEW]?VIEW:"heute";
+function render(){ compute(); const TT=TITEL(), v=TT[VIEW]?VIEW:"heute";
   const sb=$("#simbar"); sb.hidden=MODE!=="sim"; sb.innerHTML=MODE==="sim"?I.dot+esc(L("Simulationsmodus: Versand, Antworten und Gespräche sind generiert. Nichts davon ist echt oder verlässt die Seite.","Simulation mode: sending, replies and conversations are generated. None of it is real or leaves this page.")):"";
   document.querySelectorAll("[data-mode]").forEach(b=>{ b.setAttribute("aria-pressed",String(b.dataset.mode===MODE)); b.textContent=b.dataset.mode==="sim"?L("Simulation","Simulation"):L("Echt","Real") });
   document.documentElement.lang=LANG; $("#brand-wm").textContent=L("Netzwerk-Radar","Network Radar"); $("#v-title").textContent=TT[v][0]; $("#v-sub").textContent=TT[v][1]; $("#crumb").textContent=TT[v][0]; document.title=L("Netzwerk-Radar","Network Radar")+" · "+TT[v][0];
@@ -247,8 +249,7 @@ function render(){ if(MODE!=="sim"&&(VIEW==="wochenbericht"||VIEW==="grenzen")){
   const av=$("#avatar"); av.textContent=ICH?ICH.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase():"?"; av.setAttribute("aria-label",ICH?L("Ich bin ","I am ")+ICH:L("Wer bist du?","Who are you?"));
   if(!loaded){ $("#view").innerHTML=`<p class="empty">${esc(render.msg?render.msg():L("Daten werden geladen …","Loading data …"))}</p>`; return }
   const act=document.activeElement, keep=act&&["zf-q"].includes(act.id)?act.id:null, pos=keep?act.selectionStart:0;
-  if(typeof laborRender==="function") laborRender();
-  $("#view").innerHTML={firma:vFirma,heute:vHeute,funnel:vFunnel,aufgaben:vAufgaben,projekte:vProjekte,netzwerk:vNetzwerk,einstellungen:vEinstellungen,wochenbericht:vWochenbericht,grenzen:vGrenzen}[v]();
+  $("#view").innerHTML={firma:vFirma,heute:vHeute,funnel:vFunnel,aufgaben:vAufgaben,projekte:vProjekte,netzwerk:vNetzwerk,einstellungen:vEinstellungen}[v]();
   notifUpdate();
   if(keep){ const el=document.getElementById(keep); if(el){ el.focus(); try{ el.setSelectionRange(pos,pos) }catch(e){} } }
   if(DLG&&$("#dlg").open&&DLG.t!=="neu"&&DLG.t!=="ich"){ const sc=$("#dlg .dbody"), top=sc?sc.scrollTop:0; $("#dlg-c").innerHTML=dlgHtml(); const sc2=$("#dlg .dbody"); if(sc2) sc2.scrollTop=top } }

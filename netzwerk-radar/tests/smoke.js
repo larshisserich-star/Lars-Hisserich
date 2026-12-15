@@ -13,7 +13,7 @@ const mock=`(()=>{const store=(${SEED})(); window.__store=store;
   await p.addInitScript(mock); await p.goto('file://'+path.join(__dirname,'..','index.html')); await p.waitForTimeout(500);
   for(const mode of ['echt','sim']){ await p.evaluate(m=>document.querySelector(`[data-mode="${m}"]`).click(),mode); await p.waitForTimeout(150);
     const views=await p.$$eval('.nav a[data-v]',a=>a.map(x=>x.dataset.v)); chk(views.length>=6,mode+': Menü zu kurz: '+views);
-    if(mode==='echt') chk(views.join()==='heute,funnel,aufgaben,projekte,netzwerk,einstellungen','Menü Echt: '+views);
+    chk(views.join()==='heute,funnel,projekte,netzwerk,aufgaben,einstellungen',mode+': Menü: '+views); chk(await p.$$eval('.nav .navg',a=>a.length)===4,mode+': Gruppenköpfe');
     for(const v of views){ await p.evaluate(v=>{location.hash='#'+v},v); await p.waitForTimeout(120);
       chk(await p.evaluate(()=>document.getElementById('view').textContent.trim().length>10),mode+' '+v+': leer') }
     await p.evaluate(()=>{ const f=F.find(x=>(x.ansprechpartner||[]).length)||F[0]; location.hash='#firma-'+encodeURIComponent(f.id) }); await p.waitForTimeout(150);

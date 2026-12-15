@@ -2,7 +2,7 @@
 const SU={open:false,q:"",sel:0,items:[],back:null};
 const suFold=s=>fold(String(s||"").replace(/ß/g,"ss")).replace(/ae/g,"a").replace(/oe/g,"o").replace(/ue/g,"u");
 function suGo(h){ if(location.hash==="#"+h) route(); else location.hash=h }
-function suPages(){ const T=TITEL(); return ["heute","funnel","aufgaben","projekte","netzwerk","einstellungen"].concat(MODE==="sim"?["wochenbericht","grenzen"]:[]).filter(k=>T[k]).map(k=>({k,t:T[k][0],s:T[k][1]})) }
+function suPages(){ const T=TITEL(); return ["heute","funnel","aufgaben","projekte","netzwerk","einstellungen"].filter(k=>T[k]).map(k=>({k,t:T[k][0],s:T[k][1]})) }
 function suMatch(q,hay){ const h=suFold(hay), toks=q.split(/\s+/).filter(Boolean); if(!toks.length) return 1; let sc=0;
   for(const t of toks){ const i=h.indexOf(t); if(i>=0){ sc+=i===0||h[i-1]===" "?3:2; continue }
     if(t.length>=3){ let j=0; for(const c of h){ if(c===t[j]) j++; if(j===t.length) break } if(j===t.length){ sc+=1; continue } } return 0 }
