@@ -39,4 +39,4 @@ node lobby-radar/tools/import-mdb.js /tmp/roh          # schreibt daten/bundesta
 Nichts verschicken. Zu Personen nur Öffentliches und Berufliches. Nichts erfinden: Fehlendes bleibt leer, die E-Mail ist ein Muster. Mitarbeiter nur mit öffentlicher Quelle.
 
 ## Veröffentlichen
-Artifact-Tool `publish_files` mit `index.html`, `config.js`, `core.js`, `views.js`, `events.js`, `daten/bundestag.js` und allen `fotos/*.jpg`. Fähigkeit `db` (Sammlung `personen`). Die Live-URL hier eintragen: _noch nicht veröffentlicht_.
+Artifact-Tool `publish_files` mit `index.html`, `config.js`, `core.js`, `views.js`, `events.js`, `daten/bundestag.js` und allen `fotos/*.jpg`. Fähigkeit `db` (Sammlung `personen`). Die Live-URL hier eintragen: https://claude.ai/artifact/ULWRJQeU1q6dQJCECqw821 (privat, Fähigkeiten `db` und `user`; Seite startet mit leerer Datenbank).
