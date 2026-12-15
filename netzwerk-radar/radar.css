@@ -1,6 +1,6 @@
 /* radar.css – Radar auf der Seite Heute. Dunkle Fläche in Hell und Dunkel, Farben nur aus den Tokens (index.html).
    Bewegung: Radarstrahl und Ping, nur transform und opacity, nur ohne „weniger Bewegung“, pausiert mit .rd-off (versteckter Tab, nicht im Bild). */
-.rd{background:linear-gradient(160deg,var(--dark-hover),var(--dark));border:1px solid var(--dark-line);border-radius:var(--r-l);color:var(--dark-ink);overflow:hidden;box-shadow:var(--sh-2);margin-bottom:var(--sp-5)}
+.tafel.rd{background:linear-gradient(160deg,var(--dark-hover),var(--dark));border:1px solid var(--dark-line);border-radius:var(--r-l);color:var(--dark-ink);overflow:hidden;box-shadow:var(--sh-2);margin-bottom:var(--sp-5)}
 .rd :focus-visible{outline-color:var(--on-dark-accent)}
 .rd .thead{border-bottom:1px solid var(--dark-line);padding:var(--sp-4) var(--sp-5)}.rd .thead h2{color:var(--dark-ink);font-size:var(--fs-sect)}.rd .thead p{color:var(--dark-muted);max-width:640px}
 .rd-body{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:var(--sp-5);align-items:center;padding:var(--sp-4) var(--sp-5)}
