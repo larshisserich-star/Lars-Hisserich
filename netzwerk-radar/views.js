@@ -99,19 +99,24 @@ function vProjekte(){ const l=F.filter(f=>!f._out&&f.status==="kontakt"&&(FN_G.i
       L("Noch kein Projekt. Sobald eine Firma im Gespräch ist, erscheint sie hier.","No project yet. As soon as a company is in conversation it appears here.")),"padding:4px 12px") }
 
 /* ---------- Netzwerk: Ansprechpersonen aller Firmen mit Kontaktstatus ---------- */
-const NW={f:"alle"}, NW_MAX=300;
+const NW={f:"alle",s:"alle"}, NW_MAX=300;
+const nwQuelle=p=>/linkedin/i.test(String(p.quelle||""))?"linkedin":(p.quelle_lauf==="hand"||p.eigen)?"hand":"lauf";
 function vNetzwerk(){ const sim=isSim(), q=fold(ZF.q), rows=[];
   F.filter(f=>!f._out).forEach(f=>(f.ansprechpartner||[]).filter(p=>p&&p.name&&(sim||p.quelle!=="generiert")).forEach(p=>rows.push({f,p,s:kstat(f,p),k:(f.kontakte||{})[pk(p)]||{}})));
   const sel=NW.f==="alle"?rows:NW.f==="offen"?rows.filter(r=>r.s==="Noch nicht angeschrieben"):rows.filter(r=>r.s!=="Noch nicht angeschrieben"&&r.s!=="Absage");
-  const l=sel.filter(r=>!q||fold(r.p.name+" "+(r.p.funktion||"")+" "+r.f.name).includes(q)).sort((a,b)=>(b.f._score||0)-(a.f._score||0)||a.p.name.localeCompare(b.p.name,"de"));
+  const sel2=NW.s==="alle"?sel:sel.filter(r=>nwQuelle(r.p)===NW.s);
+  const l=sel2.filter(r=>!q||fold(r.p.name+" "+(r.p.funktion||"")+" "+r.f.name).includes(q)).sort((a,b)=>(b.f._score||0)-(a.f._score||0)||a.p.name.localeCompare(b.p.name,"de"));
+  const sseg=[["alle",L("Alle","All")],["linkedin","LinkedIn"],["hand",L("Hand","By hand")],["lauf",L("Suchlauf","Search run")]], addOff=sim||!canWrite;
   const seg=[["alle",L("Alle","All")],["offen",L("Noch nicht angeschrieben","Not contacted yet")],["laeuft",L("Im Kontakt","In contact")]];
-  return `<div class="row"><input type="search" id="zf-q" placeholder="${L("Person oder Firma suchen","Search person or company")}" aria-label="${L("Person oder Firma suchen","Search person or company")}" value="${esc(ZF.q)}"><div class="seg" role="group" aria-label="${L("Kontaktstand","Contact status")}">${seg.map(([k,t])=>`<button type="button" data-nwf="${k}" aria-pressed="${NW.f===k}">${esc(t)}</button>`).join("")}</div></div>
+  return `<div class="row"><input type="search" id="zf-q" placeholder="${L("Person oder Firma suchen","Search person or company")}" aria-label="${L("Person oder Firma suchen","Search person or company")}" value="${esc(ZF.q)}"><div class="seg" role="group" aria-label="${L("Kontaktstand","Contact status")}">${seg.map(([k,t])=>`<button type="button" data-nwf="${k}" aria-pressed="${NW.f===k}">${esc(t)}</button>`).join("")}</div>
+    <button type="button" class="btn pri" data-act="nperson"${addOff?" disabled":""}>${esc(L("Person hinzufügen","Add person"))}</button></div>
+  <div class="row" style="margin-top:8px"><span class="small muted">${L("Quelle:","Source:")}</span><div class="seg" role="group" aria-label="${L("Quelle","Source")}">${sseg.map(([k,t])=>`<button type="button" data-nws="${k}" aria-pressed="${NW.s===k}">${esc(t)}</button>`).join("")}</div>${addOff?`<span class="small muted">${sim?L("Nur im Echtbetrieb.","Real mode only."):L("Nur lesen: Speichern nicht erlaubt.","Read-only: saving not allowed.")}</span>`:""}</div>
   <div style="margin-top:16px">${tafel(`${L("Ansprechpersonen","Contacts")} (${l.length})`,L("Alle Personen aus den Firmen. Ein Klick auf den Namen öffnet das Personenprofil.","All people from the companies. A click on the name opens the person profile."),
     table([L("Person","Person"),L("Firma","Company"),L("Funktion","Role"),L("Kontaktstand","Contact status"),L("Zuletzt","Last")],l.slice(0,NW_MAX).map(r=>`<tr><td><button type="button" class="lnk" data-person="${esc(r.f.id)}|${esc(pk(r.p))}">${esc(r.p.name)}</button></td><td>${firmaLink(r.f)}</td><td class="small">${esc([r.p.funktion,lbl(r.p.bereich||"")].filter(Boolean).join(" · "))}</td><td>${kChip(r.s)}</td><td class="small">${r.k.datum?esc(fmtD(r.k.datum)):"–"}</td></tr>`),
       L("Keine Person passt zu dieser Auswahl.","No person matches this selection.")),"padding:4px 12px")}
   ${l.length>NW_MAX?`<p class="small muted">${L(`Die ersten ${NW_MAX} werden gezeigt. Mit der Suche findest du die anderen.`,`The first ${NW_MAX} are shown. Use the search to find the others.`)}</p>`:""}</div>` }
 document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("[data-auf]"); if(a){ AU.f=a.dataset.auf==="alle"?"alle":"meine"; render(); return }
-  const n=e.target.closest&&e.target.closest("[data-nwf]"); if(n){ NW.f=n.dataset.nwf; render() } });
+  const n=e.target.closest&&e.target.closest("[data-nwf]"); if(n){ NW.f=n.dataset.nwf; render() } const s=e.target.closest&&e.target.closest("[data-nws]"); if(s){ NW.s=s.dataset.nws; render() } });
 
 /* Aktionsknöpfe einer Nachricht (data-act): gemeinsam für Karte (Dialoge) und Lesebereiche */
 function msgAct(m){ if(isSim()) return simSt(m); const v=cur(m), id=esc(m.id), st=m.status, f=F.find(x=>x.id===m.firma_id)||{};
@@ -233,10 +238,21 @@ function neuHtml(){ return dhead(`<h2 id="dlg-t">${L("Firma eintragen","Add comp
     <label class="f"><span>Region</span><select id="n-region">${opts(REGIONEN.map(r=>[r,lbl(r)]),"Mittelhessen")}</select></label><label class="f"><span>${L("Branche","Industry")}</span><select id="n-branche">${opts(BRANCHEN.map(b=>[b,lbl(b)]),"Maschinenbau")}</select></label>
     <label class="f"><span>Website</span><input type="url" id="n-web" placeholder="https://"></label><label class="f"><span>${L("Quelle (https://, freiwillig)","Source (https://, optional)")}</span><input type="url" id="n-q" placeholder="https://"></label></div>
     <p class="small muted" id="n-msg" role="status"></p><div class="row"><button type="button" class="btn pri" data-act="neu-save">${L("Eintragen","Add")}</button><button type="button" class="btn" data-close>${L("Abbrechen","Cancel")}</button></div></div>` }
+function npHtml(){ const fs=FR.filter(f=>f.name).slice().sort((a,b)=>a.name.localeCompare(b.name,"de")), nv=!fs.length;
+  return dhead(`<h2 id="dlg-t">${L("Person hinzufügen","Add person")}</h2>`,L("Nur Berufliches und Öffentliches: Name, Funktion, öffentliches Profil. Keine E-Mail-Adressen, keine privaten Angaben.","Professional and public information only: name, role, public profile. No email addresses, no private details."))+`
+  <div class="dbody"><div class="fgrid"><label class="f"><span>${L("Firma","Company")}</span><select id="np2-f">${opts([["__neu",L("Neue Firma","New company")]].concat(fs.map(f=>[f.id,f.name])),nv?"__neu":fs[0].id)}</select></label><span></span>
+    <div id="np2-nf" class="fgrid" style="grid-column:1/-1"${nv?"":" hidden"}><label class="f"><span>${L("Name der Firma","Company name")}</span><input type="text" id="np2-fn" maxlength="120"></label><label class="f"><span>${L("Ort","Town")}</span><input type="text" id="np2-fo" maxlength="80"></label>
+      <label class="f"><span>Region</span><select id="np2-fr">${opts(REGIONEN.map(r=>[r,lbl(r)]),"Mittelhessen")}</select></label></div>
+    <label class="f"><span>Name</span><input type="text" id="np2-n" maxlength="80"></label><label class="f"><span>${L("Funktion","Role")}</span><input type="text" id="np2-fu" maxlength="100"></label>
+    <label class="f"><span>${L("Bereich","Area")}</span><select id="np2-b">${opts(BEREICHE.map(b=>[b,lbl(b)]),"HR")}</select></label>
+    <label class="f"><span>${L("LinkedIn-Profil (öffentlich, https, freiwillig)","LinkedIn profile (public, https, optional)")}</span><input type="url" id="np2-l" placeholder="https://www.linkedin.com/in/…"></label>
+    <label class="f" style="grid-column:1/-1"><span>${L("Wie kennt ihr euch? Quelle (Pflicht)","How do you know each other? Source (required)")}</span><input type="text" id="np2-q" maxlength="160" placeholder="${L("z. B. LinkedIn-Kontakt, Messe, Empfehlung","e.g. LinkedIn contact, trade fair, referral")}"></label>
+    <label class="f" style="grid-column:1/-1"><span>${L("Notiz (freiwillig)","Note (optional)")}</span><input type="text" id="np2-t" maxlength="300"></label></div>
+    <p class="small muted" id="np2-msg" role="status"></p><div class="row"><button type="button" class="btn pri" data-act="nperson-save">${L("Hinzufügen","Add")}</button><button type="button" class="btn" data-close>${L("Abbrechen","Cancel")}</button></div></div>` }
 function ichHtml(){ return dhead(`<h2 id="dlg-t">${L("Willkommen. Wer bist du?","Welcome. Who are you?")}</h2>`,L("Der Name steht bei deinen Notizen und Aufgaben. Keine Anmeldung, er bleibt in diesem Browser.","Your name appears on your notes and tasks. No login, it stays in this browser."),!!ICH)+`
   <div class="dbody"><label class="f"><span>${L("Dein Name","Your name")}</span><input type="text" id="i-name" list="i-names" maxlength="60" autocomplete="name" value="${esc(ICH)}"></label><datalist id="i-names">${TEAM.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
     <div class="row"><button type="button" class="btn pri" data-act="ich-ok">${L("Weiter","Continue")}</button></div></div>` }
-function dlgHtml(){ if(!DLG) return ""; if(DLG.t==="neu") return neuHtml(); if(DLG.t==="ich") return ichHtml(); const f=F.find(x=>x.id===DLG.id); if(!f) return ""; return DLG.t==="person"?personHtml(f,DLG.key):firmaHtml(f) }
+function dlgHtml(){ if(!DLG) return ""; if(DLG.t==="neu") return neuHtml(); if(DLG.t==="ich") return ichHtml(); if(DLG.t==="nperson") return npHtml(); const f=F.find(x=>x.id===DLG.id); if(!f) return ""; return DLG.t==="person"?personHtml(f,DLG.key):firmaHtml(f) }
 function openDlg(o){ DLG=o; $("#dlg-c").innerHTML=dlgHtml(); const d=$("#dlg"); if(!d.open) d.showModal(); const sc=d.querySelector(".dbody"); if(sc) sc.scrollTop=0 }
 
 

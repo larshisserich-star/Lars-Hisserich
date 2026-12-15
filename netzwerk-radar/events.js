@@ -5,6 +5,7 @@ document.addEventListener("input",e=>{ const t=e.target;
   if(t.dataset.mt){ (EDIT[t.dataset.mt]=EDIT[t.dataset.mt]||{})[t.dataset.fld]=t.value } });
 document.addEventListener("change",async e=>{ const t=e.target;
   if(t.id==="set-lang"){ LANG=t.value==="en"?"en":"de"; try{ localStorage.setItem("nr-lang",LANG) }catch(x){} if(DLG&&$("#dlg").open) $("#dlg-c").innerHTML=dlgHtml(); return render() }
+  if(t.id==="np2-f"){ $("#np2-nf").hidden=t.value!=="__neu"; return }
   if(t.dataset.task){ const x=T.find(y=>y.id===t.dataset.task); if(!x) return; x.erledigt=t.checked; if(t.checked) x.erledigt_am=today(); if(await put("aufgaben/"+x.id,x)) toast(t.checked?L("Aufgabe erledigt","Task done"):L("Aufgabe wieder offen","Task reopened")); return render() }
   const f=t.dataset.id&&F.find(x=>x.id===t.dataset.id); if(!f) return;
   if(t.dataset.ch==="kstat"){ setK(f,t.dataset.pk,t.value); return saveF(f,L("Stand gespeichert","Status saved")) }
@@ -27,6 +28,23 @@ document.addEventListener("click",async e=>{
     const reg=$("#n-region").value, x={id:uid("f"),name,ort:$("#n-ort").value.trim(),region:reg,branche:$("#n-branche").value,website:web,status:"ziel",importiert:true,import_am:today(),import_von:ICH||"",angelegt:today(),angelegt_von:ICH||"",
       quellen:qu?[{claim:"Von Hand eingetragen",url:qu,verified:false,staerke:"schwach"}]:[],noten:{fit:3,region:reg==="Mittelhessen"?5:4,size:3,evidence:1,timing:2},ansprechpartner:[],updates:[],angebote:[]};
     FR.push(x); $("#dlg").close(); return saveF(x,L("Eingetragen. Der nächste Suchlauf prüft die Firma.","Added. The next search run checks the company.")) }
+  if(act==="nperson"){ if(isSim()||!canWrite) return; return openDlg({t:"nperson"}) }
+  if(act==="nperson-save"){ if(isSim()||!canWrite) return; const g=i=>($("#np2-"+i)||{value:""}).value.trim(), msg=t=>{$("#np2-msg").textContent=t}, fid=$("#np2-f").value, nf=fid==="__neu",
+      name=g("n"), fu=g("fu"), li=g("l"), qu=g("q"), nt=g("t"), fn=g("fn"), fo=g("fo"), fr=$("#np2-fr").value, br=$("#np2-b").value;
+    if([name,fu,li,qu,nt,fn,fo].some(x=>x.includes("@"))) return msg(L("Bitte keine E-Mail-Adressen eintragen. Hier steht nur Berufliches und Öffentliches.","Please do not enter email addresses. Only professional and public information belongs here."));
+    if(!name) return msg(L("Bitte den Namen eintragen.","Please enter the name.")); if(!qu) return msg(L("Bitte eintragen, wie ihr euch kennt.","Please enter how you know each other.")); if(nf&&!fn) return msg(L("Bitte den Namen der Firma eintragen.","Please enter the company name."));
+    if(li&&!(/^https:\/\/([a-z0-9-]+\.)?linkedin\.com\//i.test(li)&&safeUrl(li))) return msg(L("Das LinkedIn-Profil muss mit https://www.linkedin.com/ beginnen.","The LinkedIn profile must start with https://www.linkedin.com/."));
+    if(!BEREICHE.includes(br)) return msg(L("Bitte einen Bereich wählen.","Please choose an area."));
+    let fx; if(nf){ if(FR.some(x=>fKey(x.name)===fKey(fn))) return msg(L("Diese Firma steht schon in der Liste. Bitte sie oben auswählen.","This company is already listed. Please select it above."));
+      let slug=fn.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss"); slug=fold(slug).replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"firma"; let id=slug, k=2; while(FR.some(x=>x.id===id)) id=slug+"-"+(k++);
+      fx={id,name:fn,ort:fo,region:fr,status:"ziel",angelegt:today(),angelegt_von:ICH||"",stand:today(),quelle_lauf:"hand",ansprechpartner:[],updates:[]}; }
+    else { fx=FR.find(x=>x.id===fid); if(!fx) return msg(L("Bitte eine Firma wählen.","Please choose a company.")) }
+    const pn=s=>fold(s).replace(/[^a-z]+/g,"-"); if((fx.ansprechpartner||[]).some(p=>p&&p.name&&pn(p.name)===pn(name))) return msg(L("Diese Person steht bei der Firma schon in der Liste.","This person is already listed for the company."));
+    (fx.ansprechpartner=fx.ansprechpartner||[]).push({name,funktion:fu,bereich:br,quelle:qu,linkedin:li,staerke:"schwach",stand:today(),quelle_lauf:"hand"});
+    (fx.updates=fx.updates||[]).push({id:uid("u"),datum:today(),wer:ICH||"",kanal:"Notiz",text:"Person hinzugefügt: "+name+(fu?" ("+fu+")":"")+" · "+qu+(nt?" · "+nt:"")});
+    if(nf) FR.push(fx); if(!await put("firmen/"+fx.id,fx)){ if(nf) FR.pop(); else{ fx.ansprechpartner.pop(); fx.updates.pop() } return msg(L("Speichern nicht möglich.","Saving not possible.")) }
+    const pid=uid("p"), pr={id:pid,art:"aktion",lauf:"seite",sim:false,datum:today(),wer:ICH||"",text:"Person hinzugefügt: "+name+" bei "+fx.name,warum:"von Hand hinzugefügt"}; if(await put("protokoll/"+pid,pr)) PROT.push(pr);
+    $("#dlg").close(); toast(L("Person hinzugefügt","Person added")); return render() }
   if(act==="np-add"&&f){ const name=$("#np-n").value.trim(), li=$("#np-l").value.trim(); if(!name) return toast(L("Bitte den Namen eintragen.","Please enter the name.")); if(li&&!/^https:\/\/([a-z]+\.)?linkedin\.com\//i.test(li)) return toast(L("Das LinkedIn-Profil muss mit https://www.linkedin.com/ beginnen.","The LinkedIn profile must start with https://www.linkedin.com/"));
     (f.ansprechpartner=f.ansprechpartner||[]).push({name,funktion:$("#np-f").value.trim(),bereich:$("#np-b").value,linkedin:li,eigen:true,stand:today()}); return saveF(f,L("Person eingetragen","Person added")) }
   if(act==="mk-draft"&&f){ const p=(f.ansprechpartner||[]).find(x=>pk(x)===b.dataset.pk); if(!p) return; DLG.virt=virtDraft(f,p); return render() }
