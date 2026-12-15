@@ -10,13 +10,9 @@ const tag=(x,t)=>{ const m=new RegExp('<'+t+'(?:\\s[^>]*)?>([\\s\\S]*?)</'+t+'>'
 const idx=fs.readFileSync(path.join(R,'index.xml'),'utf8'); const foto={};
 for(const m of idx.matchAll(/<mdb fraktion="[^"]*"><mdbID status="Aktiv">(\d+)<\/mdbID>[\s\S]*?<\/mdb>/g)){ const f=/<mdbFotoGrossURL>([^<]*)</.exec(m[0]); foto[m[1]]=f?dec(f[1]):'' }
 const asc=s=>s.normalize('NFD').replace(/ß/g,'ss').replace(/ä/gi,'ae').replace(/ö/gi,'oe').replace(/ü/gi,'ue').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z]+/g,'-').replace(/^-|-$/g,'');
-/* Fotos: ATLAS_C×ATLAS_R Köpfe je Bildsammlung (fotos/atlas-N.jpg), Reihenfolge = Bundestags-ID aufsteigend. Artefakte laden keine fremden Bilder und 630 Einzeldateien wären unhandlich. */
-const {execFileSync}=require('child_process'); const ATLAS_C=7, ATLAS_R=15, TW=120, TH=160, per=ATLAS_C*ATLAS_R, fdir=path.join(__dirname,'..','fotos'), bild={};
-const mitFoto=fs.readdirSync(path.join(R,'fotos')).map(f=>/^bt-(\d+)\.jpg$/.exec(f)).filter(Boolean).map(m=>+m[1]).sort((a,b)=>a-b);
-fs.rmSync(fdir,{recursive:true,force:true}); fs.mkdirSync(fdir,{recursive:true});
-for(let a=0;a*per<mitFoto.length;a++){ const ids=mitFoto.slice(a*per,a*per+per);
-  execFileSync('montage',[...ids.map(i=>path.join(R,'fotos','bt-'+i+'.jpg')),'-geometry',TW+'x'+TH+'+0+0','-gravity','north','-resize',TW+'x'+TH+'^','-extent',TW+'x'+TH,'-tile',ATLAS_C+'x','-strip','-quality','80',path.join(fdir,'atlas-'+a+'.jpg')],{stdio:'inherit'});
-  ids.forEach((id,k)=>{ bild[id]='fotos/atlas-'+a+'.jpg@'+(k%ATLAS_C)+','+Math.floor(k/ATLAS_C) }) }
+/* Fotos als Bildsammlungen (tools/bilder.js), Reihenfolge = Bundestags-ID aufsteigend */
+const atlas=require('./bilder.js'), mitFoto=fs.readdirSync(path.join(R,'fotos')).map(f=>/^bt-(\d+)\.jpg$/.exec(f)).filter(Boolean).map(m=>+m[1]).sort((a,b)=>a-b);
+const bildMap=atlas('bt',mitFoto.map(i=>({key:i,datei:path.join(R,'fotos','bt-'+i+'.jpg')}))), bild=bildMap;
 const out=[];
 for(const f of fs.readdirSync(path.join(R,'bio')).sort()){ const x=fs.readFileSync(path.join(R,'bio',f),'utf8'), id=f.replace('.xml','');
   if(!/<mdbInfo>/.test(x)) continue;

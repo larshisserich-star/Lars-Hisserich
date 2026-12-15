@@ -1,5 +1,7 @@
 # Lobby-Radar
 
+> Stand 2. Ausbau: Stakeholder-Startseite (Themen anlegen, markieren, automatisch vorschlagen), Chance neben Einfluss mit farbiger Begründung, Reiter-Profil mit Zeitleiste und Reden, Bundesrat (172) und Hessische Landesregierung (23). Mitarbeiter stehen NICHT auf den Bundestagsseiten (geprüft). Neue Skripte: `tools/hole-reden.sh`, `import-reden.js`, `import-laender.js`, `bilder.js`; Prompt-Entwurf `prompts/reden-haltung.md`. Fotos jetzt `fotos/bt-N.jpg`, `br-N.jpg`, `he-N.jpg`; Feld `bild` = `datei@Spalte,Zeile,Spalten,Zeilen`. Neue Sammlung `themen/<id>` {name, stichworte, ausschuss, position, hinweis, eigen, stakeholder[{id,notiz,auto,seit}]}. Personen haben zusätzlich rolle, reden_n, reden_liste. Veröffentlichen: zusätzlich `daten/reden.js`, `daten/weitere.js`, `fotos/bt-0…5`, `br-0…1`, `he-0`.
+
 Gleicher Aufbau und gleiches Design wie Lead-Radar und Netzwerk-Radar, aber für eine **Lobbyagentur**: Politikerinnen und Politiker nach Thema in einem Koeffizienten-Ranking. Die Datenbank startet **leer**. Der Knopf „Bundestag einlesen“ auf der Seite „Überblick“ füllt sie.
 
 ## Dateikarte

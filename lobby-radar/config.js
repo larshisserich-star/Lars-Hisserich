@@ -7,11 +7,13 @@
 /* ---------- Ebenen (wo Personen herkommen) ---------- */
 /* status: "fertig" = Daten sind drin, "geplant" = noch nicht importiert (siehe README → Ausbau) */
 const EBENEN=[
-  {id:"bundestag",  name:"Bundestag",         status:"fertig",  quelle:"bundestag.de (XML-Schnittstelle), 630 aktive Abgeordnete"},
-  {id:"bundesrat",  name:"Bundesrat",         status:"geplant", quelle:"bundesrat.de, Mitglieder und Ausschüsse"},
-  {id:"ministerium",name:"Ministerien",       status:"geplant", quelle:"Organigramme der Bundesministerien (Leitung, Abteilungen, Referate)"},
-  {id:"land",       name:"Landesparlamente",  status:"geplant", quelle:"Landtage, wichtig für Länder-Themen wie Glücksspiel"}
+  {id:"bundestag",  name:"Bundestag",         status:"fertig",  quelle:"bundestag.de (XML-Schnittstelle), 630 aktive Abgeordnete, Reden aus den Plenarprotokollen"},
+  {id:"bundesrat",  name:"Bundesrat",         status:"fertig",  quelle:"bundesrat.de, Mitglieder je Land mit Ausschüssen und Lebenslauf"},
+  {id:"hessen",     name:"Hessen",            status:"fertig",  quelle:"hessen.de, Ministerpräsident, Minister und Staatssekretäre der Landesregierung"},
+  {id:"ministerium",name:"Bundesministerien", status:"geplant", quelle:"Organigramme der Bundesministerien (Leitung, Abteilungen, Referate)"},
+  {id:"land",       name:"Weitere Länder",    status:"geplant", quelle:"Landtage und Landesregierungen, wichtig für Länder-Themen wie Glücksspiel"}
 ];
+const EBENEN_NAV=[["bundestag","Bundestag"],["bundesrat","Bundesrat"],["hessen","Hessen"]];
 
 /* ---------- Koeffizient (0–100) ---------- */
 /* Rohpunkte je Person und Thema, dann geteilt durch KOEFF.norm und auf 100 gedeckelt.
@@ -26,9 +28,13 @@ const KOEFF={
   lebenslauf:{je_treffer:6,max:12},          /* Stichwort in Lebenslauf oder Beruf */
   rede:{je_rede:3,max:18},                   /* Reden zum Thema (kommt mit dem Reden-Lauf, siehe README) */
   regierung:{fraktionen:["CDU/CSU","SPD"],bonus:8},   /* Regierungsfraktionen der 21. Wahlperiode: kürzerer Weg ins Gesetz */
+  amt:{je_treffer:18,max:36},                /* Amt oder Ressort nennt ein Stichwort (Bundesrat, Hessen: Ministerium zuständig) */
   haltung_min:1                              /* ab dieser Haltung (−2 bis +2) gilt eine Person als Anknüpfungspunkt */
 };
-const HALTUNG=[[-2,"klar dagegen"],[-1,"eher dagegen"],[0,"neutral oder unbekannt"],[1,"eher dafür"],[2,"klar dafür"]];
+/* Chance (0–100): Wie wahrscheinlich passt die Person zu uns und spricht mit uns? Eine SCHÄTZUNG aus öffentlichen Zeichen, keine Messung.
+   haltung gilt immer als Nähe zu unserem Anliegen: +2 klar dafür … −2 klar dagegen (siehe HALTUNG). */
+const CHANCE={basis:25,haltung:{"2":45,"1":30,"0":5,"-1":-15,"-2":-30},hat_geredet:10,hat_oft_geredet:{ab:3,punkte:15},bezug:10,regierung:8,direkt:5};
+const HALTUNG=[[-2,"klar dagegen"],[-1,"eher dagegen"],[0,"neutral"],[1,"eher dafür"],[2,"klar dafür"]];   /* aus Sicht unseres Anliegens */
 
 /* ---------- Themen (Lobbygruppen) ---------- */
 /* ausschuss: Wörter im Namen eines Ausschusses (der erste ist der Kernausschuss); stichworte: Wörter in Nebentätigkeiten, Lebenslauf, Beruf, später Reden.
@@ -37,6 +43,7 @@ const THEMEN=[
   {id:"gluecksspiel",name:"Glücksspiel und Wetten",gruppe:"Wirtschaft",ebene:"Land",
    hinweis:"Das Glücksspielrecht ist überwiegend Ländersache (Glücksspielstaatsvertrag). Im Bundestag zählen vor allem Steuern, Jugend- und Verbraucherschutz, Sport und Digitales. Für den Kern des Themas gehören später Landesparlamente, Länder-Ministerien und der Bundesrat dazu.",
    ausschuss:["Sport","Recht und Verbraucherschutz","Digitales","Wirtschaft"],
+   amt:["Inner"],   /* Länder-Ressort: Glücksspielaufsicht liegt meist beim Innenministerium (Annahme, prüfen) */
    stichworte:["glücksspiel","gluecksspiel","spielbank","spielsucht","lotterie","sportwett","wettanbieter","casino","spielhalle","automatenwirtschaft","glücksspielbehörde"]},
   {id:"energie",name:"Energie und Klima",gruppe:"Wirtschaft",ebene:"Bund",
    ausschuss:["Wirtschaft und Energie","Umwelt, Klimaschutz"],
