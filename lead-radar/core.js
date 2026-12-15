@@ -309,3 +309,8 @@ async function kiEntwurf(b,mid){ const m=findMsg(mid), f=m&&F.find(x=>x.id===m.f
   catch(err){ toast(err&&err.code==="rate_limited"?L("Gerade zu viele Anfragen. Bitte später noch einmal.","Too many requests. Please try later."):L("Der KI-Entwurf hat nicht geklappt. Die Vorlage bleibt.","The AI draft did not work. The template stays.")) }
   finally{ if(b.isConnected){ b.disabled=false; b.textContent=old } } }
 
+/* Outlook-Link der Person (nur Microsoft-Hosts, nur https) */
+function olOk(u){ try{ const x=new URL(u); return x.protocol==="https:"&&OUTLOOK.hosts.test(x.hostname) }catch(e){ return false } }
+function olOwn(){ try{ const v=localStorage.getItem("lr-outlook")||""; return olOk(v)?v:"" }catch(e){ return "" } }
+function olLink(){ return olOwn()||OUTLOOK.start }
+

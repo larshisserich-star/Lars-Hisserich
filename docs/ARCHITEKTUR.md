@@ -24,6 +24,9 @@ Professur in allen Texten: **„Professur für Vertriebsmanagement“** (EN „C
 Alle Skripte sind klassische `<script>`-Dateien im selben globalen Bereich (keine Module).
 Sprache: alle Texte über `L("deutsch","english")`; Werte aus der Datenbank sind deutsch gespeichert, `lbl()` übersetzt.
 
+## Outlook / Microsoft 365 (optional, nur Öffnen)
+`config.js` → `OUTLOOK` (Startadresse, erlaubte Microsoft-Hosts, Fenstergröße); `core.js` → `olOk/olOwn/olLink` (eigener Link je Person, nur im Browser unter `lr-outlook`); Knopf „Outlook-Fenster“ im Postausgang (nur Echt) und Gruppe „Outlook (Microsoft 365)“ in den Einstellungen (`data-act="ol-save|ol-open"` in events.js). Einbetten per iframe geht nicht (Microsoft sperrt es), darum kleines Fenster. Der Radar liest und sendet nichts. Echte Anbindung später: Azure-App-Registrierung (SPA), MSAL.js, Microsoft Graph (`Mail.ReadWrite` für Entwürfe, `Mail.Read`), Anmeldung je Person; IT-Freigabe der Universität nötig.
+
 ## Aufbau der Erstmail
 Anrede, Einstieg, wer wir sind (ein Satz), Brücke zum Bedarf, Angebote (höchstens zwei), Bitte, Absage-Satz, Gruß; gleich in `vorlage0` (core.js) und `bausteine` (baukasten.js). Begründung: „Wer wir sind“ steht gleich nach dem Einstieg, weil der Leser sofort wissen soll, wer schreibt, und Brücke und Angebote dann nicht als Werbung eines Unbekannten liest. Der Einstieg bleibt vorn, weil der konkrete Anlass der Firma Aufmerksamkeit schafft; der Absender ist nur ein Satz, damit der Vorteil früh kommt. Länge: ausführlich unter 170, kurz unter 120 Wörter.
 

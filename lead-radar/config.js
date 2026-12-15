@@ -148,3 +148,9 @@ const ABDECKUNG={
     "Eschwege":"Werra-Meißner-Kreis","Witzenhausen":"Werra-Meißner-Kreis","Hessisch Lichtenau":"Werra-Meißner-Kreis","Sontra":"Werra-Meißner-Kreis","Bad Sooden-Allendorf":"Werra-Meißner-Kreis","Wanfried":"Werra-Meißner-Kreis","Hann. Münden":"Werra-Meißner-Kreis","Meißner":"Werra-Meißner-Kreis",
     "Bad Hersfeld":"Hersfeld-Rotenburg","Rotenburg an der Fulda":"Hersfeld-Rotenburg","Bebra":"Hersfeld-Rotenburg","Heringen":"Hersfeld-Rotenburg","Heringen (Werra)":"Hersfeld-Rotenburg","Alheim":"Hersfeld-Rotenburg","Philippsthal":"Hersfeld-Rotenburg","Neuenstein":"Hersfeld-Rotenburg","Niederaula":"Hersfeld-Rotenburg","Ludwigsau":"Hersfeld-Rotenburg"}
 };
+
+/* Outlook / Microsoft 365 (optional, nur Öffnen in kleinem Fenster; es wird nichts gesendet oder gelesen).
+   Jede Person trägt in den Einstellungen ihren eigenen Postfach-Link ein (nur in ihrem Browser gespeichert).
+   Erlaubte Adressen: nur Microsoft-Hosts. Eingebettet (iframe) geht nicht, Microsoft sperrt das; darum ein kleines Fenster.
+   Echte Anbindung (später): Azure-App-Registrierung (Single-Page-App), Anmeldung mit MSAL.js, Microsoft Graph, Rechte Mail.ReadWrite (Entwürfe anlegen) und Mail.Read. */
+const OUTLOOK={start:"https://outlook.office.com/mail/",hosts:/^(outlook\.office\.com|outlook\.office365\.com|outlook\.live\.com|outlook\.cloud\.microsoft|[a-z0-9-]+\.sharepoint\.com)$/i,fenster:"popup=yes,width=1100,height=780,left=80,top=60"};
