@@ -9,16 +9,17 @@ document.addEventListener("change",async e=>{ const t=e.target;
   if(t.dataset.task){ const x=T.find(y=>y.id===t.dataset.task); if(!x) return; x.erledigt=t.checked; if(t.checked) x.erledigt_am=today(); if(await put("aufgaben/"+x.id,x)) toast(t.checked?L("Aufgabe erledigt","Task done"):L("Aufgabe wieder offen","Task reopened")); return render() }
   const f=t.dataset.id&&F.find(x=>x.id===t.dataset.id); if(!f) return;
   if(t.dataset.ch==="kstat"){ setK(f,t.dataset.pk,t.value); return saveF(f,L("Stand gespeichert","Status saved")) }
+  if(t.dataset.ch==="wv"){ const v=t.value; if(v){ f.wiedervorlage=v } else delete f.wiedervorlage; (f.updates=f.updates||[]).push({id:uid("u"),datum:today(),wer:ICH||"",kanal:"Notiz",text:v?"Wiedervorlage: "+fmtD(v):"Wiedervorlage entfernt"}); return saveF(f,L("Wiedervorlage gespeichert","Resubmission saved")) }
   if(t.dataset.ch==="stufe"){ f.stufe=t.value; return saveF(f,L("Stand gespeichert","Stage saved")) }
   if(t.dataset.ch==="status"){ const st=t.value, name=(STATUS().find(s=>s[0]===st)||[0,st])[1]; f.status=st; f.status_seit=today(); delete f.wiedervorlage; delete f.status_grund;
-    if(st==="wv") f.wiedervorlage=plus(30); if(st==="kontakt"&&!f.stufe) f.stufe="Angesprochen"; if(st==="shortlist") await request(f);
+    if(st==="wv") f.wiedervorlage=plus(30); if(st==="kontakt"&&!f.stufe) f.stufe="Angesprochen"; if(st==="shortlist"&&!isSim()) await request(f);
     (f.updates=f.updates||[]).push({id:uid("u"),datum:today(),wer:ICH||"",kanal:"Notiz",text:"Status: "+(STATUS().find(s=>s[0]===st)||[0,st])[1]}); return saveF(f,f.name+": "+name) } });
 document.addEventListener("click",async e=>{
   const stp=e.target.closest("[data-step]"); if(stp){ const inp=document.getElementById(stp.dataset.for); if(inp){ const st=+inp.step||1, lo=inp.min===""?-Infinity:+inp.min, hi=inp.max===""?Infinity:+inp.max; inp.value=+Math.min(hi,Math.max(lo,(+inp.value||0)+st*+stp.dataset.step)).toFixed(4) } return }
   const md=e.target.closest("[data-mode]"); if(md){ MODE=md.dataset.mode==="sim"?"sim":"echt"; try{ localStorage.setItem("lr-mode",MODE) }catch(x){} RESET_ARM=0; if(DLG&&$("#dlg").open) $("#dlg").close(); return render() }
   const c=e.target.closest("[data-close]"); if(c){ $("#dlg").close(); return }
   const b=e.target.closest("[data-act]");
-  if(!b&&!e.target.closest("a,input,select,textarea,summary,label")){ const pf=e.target.closest("[data-firma],[data-person]"); if(pf){ if(pf.dataset.person){ const [id,key]=pf.dataset.person.split("|"); return openDlg({t:"person",id,key}) } return openDlg({t:"firma",id:pf.dataset.firma}) } }
+  if(!b&&!e.target.closest("a,input,select,textarea,summary,label")){ const pf=e.target.closest("[data-firma],[data-person]"); if(pf){ if(pf.dataset.person){ const [id,key]=pf.dataset.person.split("|"); return openDlg({t:"person",id,key}) } return firmaOeffnen(pf.dataset.firma) } }
   if(!b) return; const act=b.dataset.act, f=b.dataset.id?F.find(x=>x.id===b.dataset.id):null, mid=b.dataset.mid, m=mid?findMsg(mid):null;
   if(act==="ich") return openDlg({t:"ich"});
   if(act==="ich-ok"){ const n=$("#i-name").value.trim().slice(0,60); if(!n) return; ICH=n; try{ localStorage.setItem("jlu-ich",n) }catch(x){} if(!TEAM.includes(n)){ TEAM.push(n); await put("einstellungen/team",{namen:TEAM}) } $("#dlg").close(); return render() }

@@ -1,0 +1,16 @@
+/* radar.css – Radar auf der Seite Heute */
+.rd{background:linear-gradient(160deg,#262626,#161616);border:1px solid #333;border-radius:16px;color:#f2f2f2;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.25);margin-bottom:18px}
+.rd .thead{border-bottom:1px solid #333;padding:16px 24px}.rd .thead h2{color:#fff;font-size:20px;letter-spacing:-.01em}.rd .thead p{color:#b8b8b8;max-width:640px}
+.rd-body{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:24px;align-items:center;padding:16px 24px 20px}
+@media(max-width:860px){.rd-body{grid-template-columns:1fr;gap:16px;padding:14px}}
+.rd-svgw{display:flex;justify-content:center}
+.rd-svg{width:100%;max-width:560px;height:auto;display:block}
+.rd-lb{fill:#c4ccd6;font-size:13px;paint-order:stroke;stroke:#1d232b;stroke-width:3px}.rd-rg{fill:#dfe6ee;font-size:15px;font-weight:700;letter-spacing:.02em}
+.rd-dot{cursor:pointer;transition:opacity .25s}.rd-dot:hover .rd-sh,.rd-dot:focus .rd-sh{stroke:#8fbbe8;stroke-width:3.5}.rd-dot:focus{outline:none}.rd-dot:focus .rd-sh{stroke:#fff}
+.rd-dim{opacity:.1}
+.rd-info{margin-top:14px}.rd-card{border:1px solid #3a3a3a;border-radius:12px;padding:14px;background:rgba(0,0,0,.35)}
+.rd-card b{font-size:17px;color:#fff}
+.rd-leg{list-style:none;padding:10px 24px;margin:0;border-top:1px solid #333;font-size:12px;color:#9aa4b0;display:flex;flex-wrap:wrap;gap:6px 22px}.rd-leg span{display:inline-block;width:16px;color:#8fbbe8;font-size:13px}
+.rd .seg{border:0;gap:6px;overflow:visible}.rd .seg button{background:#262626;color:#e6e6e6;border:1px solid #3d3d3d;border-radius:999px;padding:7px 14px;min-height:36px}.rd .seg button:hover{border-color:#8fbbe8}.rd .seg button[aria-pressed="true"]{background:#8fbbe8;color:#0b0b0b;border-color:#8fbbe8}
+.rd .btn{background:#262626;color:#f2f2f2;border-color:#4a4a4a;border-radius:999px}.rd .muted{color:#b8b8b8}
+.rd .chip{background:#262626;color:#e6e6e6;border-color:#4a4a4a}

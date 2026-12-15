@@ -61,22 +61,14 @@ function vHeute(){ const sg=signale(), sim=isSim(), offT=T.filter(t=>!t.erledigt
     <div class="grid g2 sim-cols"><article class="sim-card"><h3>${chip("acc","check",L("Macht die Automatik von selbst","Done by the automation"))}</h3><ul>${yes.map(x=>`<li>${I.check}<span>${x}</span></li>`).join("")}</ul></article>
     <article class="sim-card no"><h3>${chip("off","x",L("Macht sie nicht","Never done"))}</h3><ul>${no.map(x=>`<li>${I.x}<span>${x}</span></li>`).join("")}</ul></article></div>`,"padding:4px 20px 12px");
   return `<div class="grid g3"><div class="kpi"><div class="n">${sg.length}</div><div class="l">${L("Signale neu","new signals")}</div></div><div class="kpi"><div class="n">${OB.drafts.length}</div><div class="l">${L("Entwürfe warten","drafts waiting")}</div></div>${kp3}</div>
+  <section class="part">${typeof radarHtml==="function"?radarHtml():""}</section>
   <section class="part">${sim?auto:(typeof heuteStapel==="function"?heuteStapel():"")}${tafel(L("Was jetzt dran ist","What needs doing now"),L("Nur das, wofür ein Mensch gebraucht wird.","Only what needs a person."),`<div class="list">${todo.join("")||`<p class="empty" style="padding:16px 0">${L("Nichts offen. Gut so.","Nothing open. Good.")}</p>`}</div>`,"padding:4px 20px")}</section>
   <section class="part">${agentenHtml()}</section>
   <section class="part">${tafel(`${L("Signale neu","New signals")} (${sg.length})`,L("Aus Suchlauf, Tiefenrecherchen, neuen Stellen und Antworten der letzten 7 Tage.","From the search run, deep dives, new jobs and replies of the last 7 days."),
     table([L("Firma","Company"),"Signal",L("Datum","Date")],sg.slice(0,5).map(x=>`<tr${x.f?` class="click" tabindex="0" data-firma="${esc(x.f.id)}"`:""}><td><b>${esc(x.firma)}</b></td><td>${chip("warn","",L("neu","new"))} ${esc(SIG_T()[x.art])}: ${esc(x.text)}</td><td>${esc(fmtD(x.datum))}</td></tr>`),L("Noch keine Signale. Der Suchlauf trägt sie werktags ein.","No signals yet. The search run adds them on weekdays.")),"padding:4px 12px")}</section>` }
 
-/* ---------- Funnel: Firmen als Spalten nach Stand ---------- */
-const FN_MAX=20, FN_G=["Im Gespräch","Angebot besprochen"];
-const FN_COLS=()=>[["ziel",L("Zielfirma","Target"),f=>(f.status||"ziel")==="ziel"],["shortlist","Shortlist",f=>f.status==="shortlist"],
-  ["kontakt",L("Kontakt","Contact"),f=>f.status==="kontakt"&&(!f.stufe||f.stufe==="Angesprochen")],
-  ["gespraech",L("Gespräch / Angebot","Conversation / offer"),f=>f.status==="kontakt"&&FN_G.includes(f.stufe)],["zusage","Zusage",f=>f.status==="kontakt"&&f.stufe==="Zusage"]];
-function vFunnel(){ const base=F.filter(f=>!f._out&&!f._pending&&f.status!=="partner"), sc=f=>f._score||0;
-  const cols=FN_COLS().map(([k,t,fn])=>{ const l=base.filter(fn).sort((a,b)=>sc(b)-sc(a)||a.name.localeCompare(b.name,"de")), show=l.slice(0,FN_MAX);
-    return `<section class="fn-col" aria-label="${esc(t)}"><h2 class="fn-h">${esc(t)} <span class="chip">${l.length}</span></h2>
-    ${show.map(f=>`<a class="fn-card" href="#firma-${encodeURIComponent(f.id)}"><b>${esc(f.name)}</b><span class="small muted">${esc([f.ort,lbl(f.region||"")].filter(Boolean).join(" · "))}</span><span class="fn-s">${standChip(f)}${k==="ziel"||k==="shortlist"?`<span class="chip">${scoreTxt(f)} ${L("Punkte","points")}</span>`:""}</span></a>`).join("")||`<p class="empty small">${L("Keine Firma.","No company.")}</p>`}
-    ${l.length>show.length?`<p class="small muted">${L(`und ${l.length-show.length} weitere. Suche mit Strg K.`,`and ${l.length-show.length} more. Search with Ctrl K.`)}</p>`:""}</section>` }).join("");
-  return `<div class="row" style="margin-bottom:12px"><span class="small muted">${L("Ein Klick auf eine Firma öffnet die Firmenseite.","A click on a company opens its page.")}</span>${isSim()?"":`<button type="button" class="btn" data-act="neu" style="margin-left:auto">${L("Firma eintragen","Add company")}</button>`}</div><div class="fn" role="group" aria-label="Funnel">${cols}</div>` }
+/* ---------- Funnel: siehe funnel.js (ziehbares Brett). FN_G gilt auch für Projekte. ---------- */
+const FN_G=["Im Gespräch","Angebot besprochen"];
 
 /* ---------- Aufgaben ---------- */
 const AU={f:"meine"};
@@ -89,7 +81,7 @@ function vAufgaben(){ const td=today(), w=plus(7), mine=t=>AU.f!=="meine"||!ICH|
   return `<div class="row"><div class="seg" role="group" aria-label="${L("Anzeige","View")}"><button type="button" data-auf="meine" aria-pressed="${AU.f==="meine"}">${L("Meine","Mine")}</button><button type="button" data-auf="alle" aria-pressed="${AU.f!=="meine"}">${L("Alle","All")}</button></div></div>
   ${g.map(x=>sec(x[0],x[1],x[2])).join("")||`<p class="empty">${L("Keine offenen Aufgaben. Gut so.","No open tasks. Good.")}</p>`}
   ${done.length?`<details class="part"><summary>${L("Zuletzt erledigt","Done lately")} (${done.length})</summary><div class="list">${done.map(t=>`<div class="li"><div class="grow">${taskHtml(t)}</div></div>`).join("")}</div></details>`:""}
-  <p class="small muted">${L("Neue Aufgaben legst du auf der Firmenseite an (Knopf „Details und Bearbeiten“).","Create new tasks on the company page (button “Details and edit”).")}</p>` }
+  <p class="small muted">${L("Neue Aufgaben legst du auf der Firmenseite an.","Create new tasks on the company page.")}</p>` }
 
 /* ---------- Projekte: Firmen mit Stufe ab Gespräch ---------- */
 function vProjekte(){ const l=F.filter(f=>!f._out&&f.status==="kontakt"&&(FN_G.includes(f.stufe)||f.stufe==="Zusage")).sort((a,b)=>STUFEN.indexOf(b.stufe)-STUFEN.indexOf(a.stufe)||a.name.localeCompare(b.name,"de"));
@@ -252,7 +244,7 @@ function npHtml(){ const fs=FR.filter(f=>f.name).slice().sort((a,b)=>a.name.loca
 function ichHtml(){ return dhead(`<h2 id="dlg-t">${L("Willkommen. Wer bist du?","Welcome. Who are you?")}</h2>`,L("Der Name steht bei deinen Notizen und Aufgaben. Keine Anmeldung, er bleibt in diesem Browser.","Your name appears on your notes and tasks. No login, it stays in this browser."),!!ICH)+`
   <div class="dbody"><label class="f"><span>${L("Dein Name","Your name")}</span><input type="text" id="i-name" list="i-names" maxlength="60" autocomplete="name" value="${esc(ICH)}"></label><datalist id="i-names">${TEAM.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
     <div class="row"><button type="button" class="btn pri" data-act="ich-ok">${L("Weiter","Continue")}</button></div></div>` }
-function dlgHtml(){ if(!DLG) return ""; if(DLG.t==="neu") return neuHtml(); if(DLG.t==="ich") return ichHtml(); if(DLG.t==="nperson") return npHtml(); const f=F.find(x=>x.id===DLG.id); if(!f) return ""; return DLG.t==="person"?personHtml(f,DLG.key):firmaHtml(f) }
+function dlgHtml(){ if(!DLG) return ""; if(DLG.t==="neu") return neuHtml(); if(DLG.t==="ich") return ichHtml(); if(DLG.t==="nperson") return npHtml(); if(DLG.t==="fnnein") return fnNeinHtml(); const f=F.find(x=>x.id===DLG.id); if(!f) return ""; return DLG.t==="person"?personHtml(f,DLG.key):firmaHtml(f) }
 function openDlg(o){ DLG=o; $("#dlg-c").innerHTML=dlgHtml(); const d=$("#dlg"); if(!d.open) d.showModal(); const sc=d.querySelector(".dbody"); if(sc) sc.scrollTop=0 }
 
 
@@ -266,7 +258,7 @@ function render(){ compute(); const TT=TITEL(), v=TT[VIEW]?VIEW:"heute";
   if(!loaded){ $("#view").innerHTML=`<p class="empty">${esc(render.msg?render.msg():L("Daten werden geladen …","Loading data …"))}</p>`; return }
   const act=document.activeElement, keep=act&&["zf-q"].includes(act.id)?act.id:null, pos=keep?act.selectionStart:0;
   $("#view").innerHTML={firma:vFirma,heute:vHeute,funnel:vFunnel,aufgaben:vAufgaben,projekte:vProjekte,netzwerk:vNetzwerk,einstellungen:vEinstellungen}[v]();
-  notifUpdate();
+  notifUpdate(); if(v==="heute"&&typeof rdInit==="function") rdInit();
   if(keep){ const el=document.getElementById(keep); if(el){ el.focus(); try{ el.setSelectionRange(pos,pos) }catch(e){} } }
-  if(DLG&&$("#dlg").open&&DLG.t!=="neu"&&DLG.t!=="ich"){ const sc=$("#dlg .dbody"), top=sc?sc.scrollTop:0; $("#dlg-c").innerHTML=dlgHtml(); const sc2=$("#dlg .dbody"); if(sc2) sc2.scrollTop=top } }
+  if(DLG&&$("#dlg").open&&DLG.t!=="neu"&&DLG.t!=="ich"&&DLG.t!=="fnnein"){ const sc=$("#dlg .dbody"), top=sc?sc.scrollTop:0; $("#dlg-c").innerHTML=dlgHtml(); const sc2=$("#dlg .dbody"); if(sc2) sc2.scrollTop=top } }
 function route(){ VIEW=location.hash.slice(1)||"heute"; if(VIEW.indexOf("firma-")===0){ try{ FIRMA_ID=decodeURIComponent(VIEW.slice(6)) }catch(e){ FIRMA_ID=VIEW.slice(6) } VIEW="firma" } if(!TITEL()[VIEW]) VIEW="heute"; render(); window.scrollTo(0,0) }

@@ -9,16 +9,19 @@ Die Simulation zeigt dieselben Seiten, nur mit Simulationsdaten.
 |---|---|
 | `config.js` | Alle Stellschrauben (Kopie von `lead-radar/config.js`) |
 | `core.js` | Logik, Zustand, Punktzahl, Signale, Vorlagen, Speichern, Lernen |
-| `views.js` | Seiten Heute, Funnel, Aufgaben, Projekte, Netzwerk, Einstellungen, Dialoge, `render()` |
+| `views.js` | Seiten Heute, Aufgaben, Projekte, Netzwerk, Einstellungen, Dialoge, `render()` |
 | `heute.js` | Karte „Als Nächstes“ (Entwürfe freigeben) und Quoten |
-| `firma.js` | Firmenseite mit Zeitstrahl (`#firma-<id>`); hier sind auch die Entwürfe zu erreichen |
+| `funnel.js`, `funnel.css` | Funnel als ziehbares Brett: Spalten Longlist, Shortlist, Kontakt, Gespräch, Angebot, Gewonnen, Papierkorb „Nicht interessant“ (Grund Pflicht), Rückgängig, Pfeiltasten |
+| `radar.js`, `radar.css` | Radar auf Heute (Firmen als Punkte nach Region und Stand, Filter, Klick öffnet die Firmenseite) |
+| `firma.js` | Firmenseite (`#firma-<id>`): Firmeninfo, Stand und Notizen direkt bearbeitbar, Zeitstrahl, Gesprächsverlauf. Einziger Weg zu einer Firma, kein Extra-Dialog |
 | `notif.js` | Glocke |
 | `suche.js` | Suche mit Strg+K |
 | `events.js` | Klicks, Eingaben, Laden, Start |
 | `index.html` | Gerüst und Grundstil (Design wie lead-radar) |
-| `ios.css`, `sim.css`, `firma.css`, `heute.css`, `suche.css` | Stile |
+| `ios.css`, `sim.css`, `firma.css`, `heute.css`, `suche.css`, `funnel.css`, `radar.css` | Stile |
 | `tests/smoke.js`, `tests/seed.js` | Ein Rauchtest mit Schein-Datenbank: `node netzwerk-radar/tests/smoke.js` |
 
+Größen sind einheitlich (CSS-Variablen `--card-h`, `--row-h`, `--info-h` in `index.html`).
 Entwürfe gibt es nur auf der Firmenseite und im Personenprofil (kein Postausgang). Nichts wird je automatisch verschickt.
 
 ## Veröffentlichen
@@ -26,9 +29,9 @@ Artifact-Tool: `file_path` = `netzwerk-radar/index.html`, `url` = die Live-URL d
 `files`:
 ```
 {"config.js":"netzwerk-radar/config.js","core.js":"netzwerk-radar/core.js","views.js":"netzwerk-radar/views.js",
- "heute.js":"netzwerk-radar/heute.js","firma.js":"netzwerk-radar/firma.js",
+ "heute.js":"netzwerk-radar/heute.js","firma.js":"netzwerk-radar/firma.js","funnel.js":"netzwerk-radar/funnel.js","radar.js":"netzwerk-radar/radar.js",
  "notif.js":"netzwerk-radar/notif.js","suche.js":"netzwerk-radar/suche.js","events.js":"netzwerk-radar/events.js",
  "ios.css":"netzwerk-radar/ios.css","sim.css":"netzwerk-radar/sim.css","firma.css":"netzwerk-radar/firma.css",
- "heute.css":"netzwerk-radar/heute.css","suche.css":"netzwerk-radar/suche.css"}
+ "heute.css":"netzwerk-radar/heute.css","suche.css":"netzwerk-radar/suche.css","funnel.css":"netzwerk-radar/funnel.css","radar.css":"netzwerk-radar/radar.css"}
 ```
 Die Automatik (`prompts/*.md`, geplante Aufgaben) schreibt in dieselbe Datenbank wie das Lead-Radar. Läuft das Netzwerk-Radar als eigenes Artefakt, braucht es eine eigene Datenbank oder dasselbe Artefakt-Ziel für `ArtifactData`.
