@@ -10,10 +10,10 @@ Die Simulation zeigt dieselben Seiten, nur mit Simulationsdaten.
 | `config.js` | Alle Stellschrauben (Kopie von `lead-radar/config.js`) |
 | `core.js` | Logik, Zustand, Punktzahl, Signale, Vorlagen, Speichern, Lernen |
 | `views.js` | Seiten Heute, Aufgaben, Projekte, Netzwerk, Einstellungen, Dialoge, `render()` |
-| `heute.js` | Karte „Als Nächstes“ (Entwürfe freigeben) und Quoten |
+| `heute.js` | Karte „Als Nächstes“ (Entwürfe freigeben) |
 | `funnel.js`, `funnel.css` | Funnel als ziehbares Brett: Spalten Longlist, Shortlist, Kontakt, Gespräch, Angebot, Gewonnen, Papierkorb „Nicht interessant“ (Grund Pflicht), Rückgängig, Pfeiltasten |
-| `radar.js`, `radar.css` | Radar auf Heute (Firmen als Punkte nach Region und Stand, Filter, Klick öffnet die Firmenseite) |
-| `firma.js` | Firmenseite (`#firma-<id>`): Firmeninfo, Stand und Notizen direkt bearbeitbar, Zeitstrahl, Gesprächsverlauf. Einziger Weg zu einer Firma, kein Extra-Dialog |
+| `radar.js`, `radar.css` | Radar auf Heute (Firmen als Punkte nach Region und Stand, drehender Radarstrahl und Ping, Filter, Klick öffnet die Firmenseite) |
+| `firma.js` | Firmenseite (`#firma-<id>`): Kopf mit Stand und Aktionen, Firmeninfo, Notizen direkt bearbeitbar, Zeitstrahl, Gesprächsverlauf, Dialog „E-Mail-Entwurf“ (Liste links, Vorschau rechts; auch im Personenprofil) |
 | `notif.js` | Glocke |
 | `suche.js` | Suche mit Strg+K |
 | `events.js` | Klicks, Eingaben, Laden, Start |

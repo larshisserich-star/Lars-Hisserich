@@ -1,17 +1,18 @@
 /* funnel.css – Funnel als ziehbares Brett */
-.fn{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:12px;overflow-x:auto;padding-bottom:10px;align-items:stretch}
-.fn-col{background:var(--surface);border:1px solid var(--quiet);border-radius:var(--r-l);padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:160px;transition:background var(--dur) var(--ease),border-color var(--dur) var(--ease)}
-.fn-h{font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.fn-list{display:flex;flex-direction:column;gap:8px;flex:1}
+.fn{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);gap:var(--sp-3);overflow-x:auto;padding-bottom:10px;align-items:stretch}
+.fn-col{background:var(--surface);border:1px solid var(--quiet);border-radius:var(--r-l);padding:var(--sp-3);display:flex;flex-direction:column;gap:var(--sp-2);min-width:0;min-height:160px;transition:background var(--dur) var(--ease),border-color var(--dur) var(--ease)}
+.fn-h{font-size:var(--fs-body);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.fn-list{display:flex;flex-direction:column;gap:var(--sp-2);flex:1}
 .fn-list.fn-scroll{max-height:68vh;overflow-y:auto}
-.fn-card{display:flex;flex-direction:column;justify-content:space-between;gap:4px;flex:none;height:var(--card-h);overflow:hidden;background:var(--card);border:1px solid var(--quiet);border-radius:var(--r-m);padding:10px 12px;color:var(--ink);box-shadow:var(--sh-1);cursor:grab;user-select:none;transition:box-shadow var(--dur) var(--ease),border-color var(--dur) var(--ease)}
+.fn-card{display:flex;flex-direction:column;justify-content:space-between;gap:4px;flex:none;height:var(--card-h);overflow:hidden;background:var(--card);border:1px solid var(--quiet);border-radius:var(--r-m);padding:var(--sp-2) var(--sp-3);color:var(--ink);box-shadow:var(--sh-1);cursor:grab;user-select:none;transition:box-shadow var(--dur) var(--ease),border-color var(--dur) var(--ease)}
 .fn-card:hover{box-shadow:var(--sh-2);border-color:var(--muted)}
 .fn-card:active{cursor:grabbing}
 .fn-card b,.fn-card .fn-o{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fn-card.fn-drag{opacity:.45}
-.fn-s{display:flex;flex-wrap:nowrap;gap:6px;overflow:hidden;min-height:24px}
-.fn-s .chip{flex:none}
-.fn-trash{display:flex;align-items:center;gap:10px;border:2px dashed var(--line);border-radius:var(--r-l);padding:10px 14px;margin-bottom:12px;color:var(--muted);font-weight:600;font-size:14px;transition:background var(--dur) var(--ease),border-color var(--dur) var(--ease)}
+.fn-s{display:flex;flex-wrap:nowrap;gap:var(--sp-1);min-height:24px;min-width:0}
+.fn-s .chip{flex:none;font-size:var(--fs-xs);padding:2px var(--sp-2);gap:var(--sp-1)}
+.fn-s .chip svg.i{width:12px;height:12px}
+.fn-trash{display:flex;align-items:center;gap:var(--sp-3);border:2px dashed var(--line);border-radius:var(--r-l);padding:var(--sp-3) var(--sp-4);margin-bottom:var(--sp-3);color:var(--muted);font-weight:600;font-size:var(--fs-small);transition:background var(--dur) var(--ease),border-color var(--dur) var(--ease)}
 .fn-trash svg.i{width:18px;height:18px;flex:none}
 .fn-on .fn-col{border-style:dashed;border-color:var(--muted)}
 .fn-on .fn-trash{border-color:var(--warn);color:var(--warn);background:var(--warn-soft)}

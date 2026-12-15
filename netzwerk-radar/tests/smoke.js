@@ -24,7 +24,15 @@ const mock=`(()=>{const store=(${SEED})(); window.__store=store;
     await p.evaluate(()=>{ location.hash='#funnel' }); await p.waitForTimeout(100); chk(await p.evaluate(()=>document.querySelectorAll('.fn-col').length===6&&document.querySelectorAll('.fn-card[draggable=true]').length>0&&!!document.querySelector('.fn-trash')),mode+': Funnel ohne 6 Spalten, ziehbare Karten oder Papierkorb');
     await p.evaluate(()=>{ location.hash='#heute' }); await p.waitForTimeout(100); chk(await p.evaluate(()=>document.querySelectorAll('#rd-svgw .rd-dot').length>0&&!!document.querySelector('[data-rdf]')),mode+': Radar ohne Punkte');
     chk(await p.evaluate(()=>{ const d=document.querySelector('#rd-svgw .rd-dot'); d.dispatchEvent(new MouseEvent('click',{bubbles:true})); return location.hash.startsWith('#firma-') }),mode+': Radar-Punkt öffnet Firmenseite');
-    await p.waitForTimeout(100); chk(await p.evaluate(()=>/Firmeninfo/.test(document.getElementById('view').textContent)&&!/Details und Bearbeit/.test(document.body.textContent)&&!!document.querySelector('[data-ch=status]')),mode+': Firmenseite ohne Firmeninfo oder mit Details-Knopf') }
+    await p.waitForTimeout(100); chk(await p.evaluate(()=>/Firmeninfo/.test(document.getElementById('view').textContent)&&!/Details und Bearbeit/.test(document.body.textContent)&&!!document.querySelector('[data-ch=status]')),mode+': Firmenseite ohne Firmeninfo oder mit Details-Knopf') 
+    chk(await p.evaluate(()=>!!document.querySelector('.fm-head h2')&&!!document.querySelector('[data-fm-entw]')),mode+': Firmenkopf oder E-Mail-Entwurf-Knopf fehlt');
+    await p.evaluate(()=>document.querySelector('[data-fm-entw]').click()); await p.waitForTimeout(100);
+    chk(await p.evaluate(()=>document.getElementById('dlg').open&&!!document.querySelector('.ent .ent-v')),mode+': Entwurf-Dialog öffnet nicht');
+    await p.evaluate(()=>{ const i=document.querySelectorAll('[data-ent]')[1]; if(i) i.click() }); await p.waitForTimeout(80);
+    chk(await p.evaluate(()=>document.getElementById('dlg').open),mode+': Entwurf-Dialog nach Auswahl zu'); await p.evaluate(()=>document.getElementById('dlg').close());
+    await p.evaluate(()=>{ location.hash='#heute' }); await p.waitForTimeout(100);
+    chk(await p.evaluate(()=>!!document.querySelector('#radar .rd-sweep')&&!!document.querySelector('#radar .rd-ring')&&!document.querySelector('#radar [fill^="#"],#radar [stroke^="#"]')),mode+': Radar ohne Strahl oder mit festen Farben');
+    chk(await p.evaluate(()=>{ const k=["Noch nicht angeschrieben","Angeschrieben","Nachgefasst","Antwort erhalten","Gespräch vereinbart","Absage"], m=FN_KURZ(); return k.every(x=>m[x]&&m[x].length<=11) }),mode+': Chip-Wörter im Funnel zu lang'); }
   { const mv=(id,to,g)=>p.evaluate(async([id,to,g])=>{ await fnMove(id,to,g); return true },[id,to,g]);
     await p.evaluate(()=>{ document.querySelector('[data-mode="echt"]').click(); location.hash='#funnel' }); await p.waitForTimeout(150);
     await p.evaluate(()=>{ document.addEventListener('dragstart',e=>{ const c=e.target.closest('.fn-card'); if(c) window.__ds=c.dataset.fn },true) });

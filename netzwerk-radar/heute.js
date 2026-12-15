@@ -1,21 +1,5 @@
-/* heute.js – Kartenstapel „Als Nächstes“ (Heute, nur Echt-Modus) und ehrliche Quoten mit Fallzahl.
+/* heute.js – Kartenstapel „Als Nächstes“ (Heute, nur Echt-Modus).
    Klassisches Skript im globalen Bereich. Wird vor views.js geladen. */
-
-/* ---------- Aufgabe B: Quote mit Fallzahl ---------- */
-/* Wilson-Intervall 95 %. Liefert {pct, n, pos, lo, hi, wenig}; wenig = n < 5. Nichts wird erfunden. */
-function quote(pos,n){ pos=Math.max(0,+pos||0); n=Math.max(0,+n||0); if(pos>n) pos=n;
-  if(!n) return {pct:0,n:0,pos:0,lo:0,hi:0,wenig:true};
-  const z=1.96, p=pos/n, d=1+z*z/n, c=(p+z*z/(2*n))/d, h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;
-  return {pct:Math.round(p*100),n,pos,lo:Math.max(0,Math.round((c-h)*100)),hi:Math.min(100,Math.round((c+h)*100)),wenig:n<5} }
-/* Große Zahl: Prozent oder, bei n < 5, das Zeichen ◐ */
-function qBig(pos,n){ const q=quote(pos,n); return q.wenig?`<span title="${esc(L("Noch zu wenig Daten","Not enough data yet"))}">◐</span>`:q.pct+" %" }
-/* Text daneben: „x von n · wahrscheinlich a bis b %“ oder „◐ Noch zu wenig Daten (x von n)“ */
-function qTxt(pos,n){ const q=quote(pos,n);
-  if(q.wenig) return "◐ "+L("Noch zu wenig Daten","Not enough data yet")+(q.n?` (${q.pos} ${L("von","of")} ${q.n})`:"");
-  return `${q.pos} ${L("von","of")} ${q.n} · ${L("wahrscheinlich","probably")} ${q.lo} ${L("bis","to")} ${q.hi} %` }
-const qSub=qTxt;
-/* Abschnitt nur, wenn Inhalt da ist */
-const heuteSec=h=>h?`<section class="part">${h}</section>`:"";
 
 /* ---------- Aufgabe A: Kartenstapel ---------- */
 const HS_KEY=()=>"jlu-heute-spaeter-"+MODE;

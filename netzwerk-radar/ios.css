@@ -1,6 +1,5 @@
 /* ios.css – Einstellungen als gruppierte „Inset“-Listen im Stil der iOS-Einstellungen. Nutzt nur die Tokens aus index.html (hell und dunkel). */
 .ios{max-width:640px;margin:0 auto;padding-bottom:24px}
-.ios-h1{font-size:34px;font-weight:700;letter-spacing:-.02em;margin:4px 0 18px;padding:0 4px}
 .ios-grp{margin:0 0 28px}
 .ios-t{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 7px;padding:0 16px}
 .ios-card{background:var(--card);border:1px solid var(--quiet);border-radius:var(--r-l);overflow:hidden;box-shadow:var(--sh-1)}
@@ -44,7 +43,6 @@
 .ios-x{border:0;background:none;cursor:pointer;padding:0 4px;color:inherit;font-size:16px;min-width:28px;min-height:28px}
 .ios-in{flex:1;min-width:0;min-height:44px;border-radius:10px}
 @media (max-width:520px){
-  .ios-h1{font-size:30px}
   .ios-row{padding:8px 14px} .ios-c{max-width:58%}
   .ios-sel select{max-width:100%;font-size:15px} .ios-c:has(.ios-sel){max-width:68%}
 }

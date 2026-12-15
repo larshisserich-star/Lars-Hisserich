@@ -48,14 +48,10 @@ document.addEventListener("click",async e=>{
     $("#dlg").close(); toast(L("Person hinzugefügt","Person added")); return render() }
   if(act==="np-add"&&f){ const name=$("#np-n").value.trim(), li=$("#np-l").value.trim(); if(!name) return toast(L("Bitte den Namen eintragen.","Please enter the name.")); if(li&&!/^https:\/\/([a-z]+\.)?linkedin\.com\//i.test(li)) return toast(L("Das LinkedIn-Profil muss mit https://www.linkedin.com/ beginnen.","The LinkedIn profile must start with https://www.linkedin.com/"));
     (f.ansprechpartner=f.ansprechpartner||[]).push({name,funktion:$("#np-f").value.trim(),bereich:$("#np-b").value,linkedin:li,eigen:true,stand:today()}); return saveF(f,L("Person eingetragen","Person added")) }
-  if(act==="mk-draft"&&f){ const p=(f.ansprechpartner||[]).find(x=>pk(x)===b.dataset.pk); if(!p) return; DLG.virt=virtDraft(f,p); return render() }
+  if(act==="mk-draft"&&f){ const p=(f.ansprechpartner||[]).find(x=>pk(x)===b.dataset.pk); if(!p) return; DLG.virt=virtDraft(f,p); DLG.sel=DLG.virt.id; return render() }
   if(act==="req"&&f){ await request(f); return render() }
   if(act==="t-add"&&f){ const t=$("#p-t").value.trim(); if(!t) return toast(L("Bitte die Aufgabe eintragen.","Please enter the task.")); await addTask({titel:t,owner:$("#p-o").value,faellig:$("#p-d").value,firma_id:f.id}); toast(L("Aufgabe angelegt","Task added")); return render() }
   if(act==="u-add"&&f){ const t=$("#p-n").value.trim(); if(!t) return; (f.updates=f.updates||[]).push({id:uid("u"),datum:today(),wer:ICH||"",kanal:"Notiz",text:t}); return saveF(f,L("Notiz gespeichert","Note saved")) }
-  if((act==="wr-ok"||act==="wr-skip")&&f){ const n=($("#wr-n")||{}).value||"", t=(($("#wr-t")||{}).value||"").trim();
-    if(act==="wr-ok"&&n.trim()) (f.updates=f.updates||[]).push({id:uid("u"),datum:today(),wer:ICH||"",kanal:"Notiz",text:"Wochenrunde: "+n.trim()});
-    if(act==="wr-ok"&&t) await addTask({titel:t,owner:ICH||"",faellig:plus(7),firma_id:f.id,quelle:"Wochenrunde"});
-    f.runde_kw=isoWeek(); f.runde_am=today(); f.runde_wer=ICH||""; return saveF(f,act==="wr-ok"?f.name+L(" durchgesehen"," reviewed"):f.name+L(" ausgelassen"," skipped")) }
   const done=()=>{ if(DLG&&DLG.virt&&m&&m.id===DLG.virt.id) DLG.virt=null; delete EDIT[mid]; render() };
   if(act==="approve"&&m){ if(await saveN(msgDoc(m,"freigegeben",{freigegeben_am:today(),freigegeben_von:ICH||""}))){ done(); toast(L("Freigegeben. Jetzt öffnen und selbst senden.","Approved. Now open it and send it yourself.")) } return }
   if(act==="discard"&&m){ if(await saveN(msgDoc(m,"verworfen"))){ done(); toast(L("Verworfen","Discarded")) } return }
@@ -64,7 +60,6 @@ document.addEventListener("click",async e=>{
   if(act==="reply"&&m) return markReply(m);
   if(act==="ki"&&m) return kiEntwurf(b,mid);
   if(act==="copy"&&m){ const v=cur(m); try{ await navigator.clipboard.writeText((m.kanal==="mail"&&v.betreff?v.betreff+"\n\n":"")+v.text); toast(L("Kopiert","Copied")) }catch(x){ toast(L("Kopieren nicht möglich, bitte den Text markieren.","Copy failed, please select the text.")) } return }
-  if(act==="pause"){ A={...A,pausiert:!A.pausiert}; if(await put("einstellungen/automatik",A)) toast(A.pausiert?L("Suchlauf pausiert","Search run paused"):L("Suchlauf läuft wieder","Search run resumed")); return render() }
   if(act==="a-save"){ const g=k=>document.getElementById("a-"+k), nv=k=>{ const x=g(k).value; return x===""?NaN:+x };
     A=aClean({...A,neue_firmen_pro_tag:nv("neue_firmen_pro_tag"),tiefen_pro_tag:nv("tiefen_pro_tag"),shortlist_modus:g("shortlist_modus").value,shortlist_schwelle:nv("shortlist_schwelle"),nachfassen_tage:nv("nachfassen_tage"),entwurf_sprache:g("entwurf_sprache").value,ki_entwuerfe:g("ki_entwuerfe").checked});
     if(await put("einstellungen/automatik",A)) toast(L("Für alle gespeichert","Saved for everyone")); return render() }

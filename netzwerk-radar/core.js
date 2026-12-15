@@ -86,11 +86,8 @@ function standChip(f){
   if(st==="abgelehnt") return chip("off","x",L("abgelehnt","declined"));
   if(st==="partner") return chip("","check","Partner");
   return isLong(f)?chip("","dot","Longlist"):chip("off","",L("offen","open")) }
-function kChip(s){ return s==="Antwort erhalten"||s==="Gespräch vereinbart"?chip("acc","reply",lbl(s)):s==="Angeschrieben"||s==="Nachgefasst"?chip("","mail",lbl(s)):s==="Absage"?chip("off","x",lbl(s)):chip("off","",lbl(s)) }
+function kChip(s,t){ t=t||lbl(s); return s==="Antwort erhalten"||s==="Gespräch vereinbart"?chip("acc","reply",t):s==="Angeschrieben"||s==="Nachgefasst"?chip("","mail",t):s==="Absage"?chip("off","x",t):chip("off","",t) }
 /* ---------- Signale und Wochenrunde ---------- */
-function isoWeekOf(d){ const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())), day=t.getUTCDay()||7; t.setUTCDate(t.getUTCDate()+4-day); const y0=new Date(Date.UTC(t.getUTCFullYear(),0,1)); return t.getUTCFullYear()+"-W"+String(Math.ceil(((t-y0)/864e5+1)/7)).padStart(2,"0") }
-const isoWeek=()=>isoWeekOf(new Date());
-const weekOfStr=s=>{ const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s||""); return m?isoWeekOf(new Date(+m[1],+m[2]-1,+m[3])):"" };
 const SIG_T=()=>({lauf:L("Suchlauf","Search run"),recherche:L("Tiefenrecherche","Deep dive"),stelle:L("Offene Stelle","Open position"),antwort:L("Antwort","Reply")});
 function signale(){ const t7=plus(-7), t14=plus(-14), out=[], byKey=new Map(F.map(f=>[fKey(f.name),f]));
   LR.filter(l=>String(l.datum||"")>=t7).forEach(l=>(l.eintraege||[]).forEach(e=>out.push({art:"lauf",datum:l.datum,firma:e.firma||"",f:byKey.get(fKey(e.firma||""))||null,text:tx(e,"text"),quelle:e.quelle})));
@@ -98,9 +95,6 @@ function signale(){ const t7=plus(-7), t14=plus(-14), out=[], byKey=new Map(F.ma
   F.forEach(f=>{ if(!imArchiv(f)) (f.stellen||[]).forEach(s=>{ if(String(s.datum||"")>=t14) out.push({art:"stelle",datum:s.datum,firma:f.name,f,text:s.titel||"",quelle:s.quelle}) }) });
   N.filter(m=>m.status==="antwort"&&String(m.antwort_am||"")>=t7).forEach(m=>out.push({art:"antwort",datum:m.antwort_am,firma:m.firma,f:F.find(x=>x.id===m.firma_id)||null,text:L("Antwort erhalten","Reply received")+(m.person?" · "+m.person:"")}));
   return out.sort((a,b)=>String(b.datum).localeCompare(String(a.datum))) }
-function wrPool(){ const top=new Set(rangliste().slice(0,10).map(f=>f.id)), sg=new Set(signale().filter(x=>x.f).map(x=>x.f.id)), w=f=>sg.has(f.id)?0:f.status==="kontakt"?1:f.status==="shortlist"?2:3;
-  return F.filter(f=>!f._out&&(f.status==="shortlist"||f.status==="kontakt"||top.has(f.id))).sort((a,b)=>w(a)-w(b)||b._sc-a._sc) }
-const wrDone=f=>f.runde_kw===isoWeek();
 
 /* ---------- Entwürfe ---------- */
 const en_=()=>A.entwurf_sprache==="en";
