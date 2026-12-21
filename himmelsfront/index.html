@@ -140,6 +140,10 @@ body.radaraus #radarBox::after,body.radaraus #lRadarBox::after{content:'RADAR AU
 .tasten{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:5px 9px;align-items:center;margin-top:10px;font:13px "Segoe UI",Arial,sans-serif;color:#cfe0ea;text-align:left}
 .tasten kbd{justify-self:start;padding:2px 7px;border:1px solid #ffffff55;border-bottom-width:2px;border-radius:5px;background:#ffffff14;font:600 12px "Segoe UI",Arial,sans-serif;white-space:nowrap}
 #pause .panel:has(.tasten),#lPause .panel:has(.tasten){width:min(560px,94vw);max-width:94vw}
+#radarBox::before,#lRadarBox::before{content:'';position:absolute;inset:5%;border-radius:50%;pointer-events:none;z-index:1;background:conic-gradient(from 0deg,transparent 0 295deg,rgba(114,255,209,.42) 359deg,transparent 360deg);animation:sweep 2.6s linear infinite}
+#lRadarBox::before{position:absolute}
+body.radaraus #radarBox::before,body.radaraus #lRadarBox::before{display:none}
+@keyframes sweep{to{transform:rotate(360deg)}}
 /* Aufgeräumte Anzeige: Einzelwerte erst nach Antippen von Info */
 body:not(.info) #hud #stat,body:not(.info) #kills,body:not(.info) #mis,body:not(.info) #eng,body:not(.info) #assist,body:not(.info) #systems:not(.inspect):not(.peek){display:none!important}
 #hud #infoBtn{pointer-events:auto;cursor:pointer;display:block;margin-top:5px;padding:6px 11px;color:var(--ink);font:600 12px "Segoe UI",Arial,sans-serif;text-align:left;max-width:230px}
@@ -3256,7 +3260,7 @@ function autoMissile(pl){
   if(!locked){if(!fireHintDone){fireHintDone=true;showMsg(ir?'Wärmesignal im Kreis halten':'Radar-LOCK abwarten',false,1);}return;}
   fireMissileDone=true;payloadAction(pl);
 }
-const TASTEN={"land": "<div class=\"tasten\"><kbd>W S</kbd><span>Vor / zurück</span><kbd>A D</kbd><span>Lenken</span><kbd>Maus</kbd><span>Zielen</span><kbd>Klick · F</kbd><span>Feuer</span><kbd>Umschalt</kbd><span>Visier</span><kbd>E</kbd><span>Entfernung messen</span><kbd>Q</kbd><span>Entfernung kleiner</span><kbd>Rad</kbd><span>Zoom im Visier</span><kbd>N</kbd><span>Nachtsicht</span><kbd>J</kbd><span>Radar aus/an</span><kbd>M</kbd><span>Ton</span><kbd>Esc</kbd><span>Pause</span></div>", "air": "<div class=\"tasten\"><kbd>W S</kbd><span>Gas</span><kbd>A D</kbd><span>Rollen</span><kbd>Q E</kbd><span>Ruder</span><kbd>↓ · L</kbd><span>Looping</span><kbd>Leertaste</kbd><span>Feuer</span><kbd>X</kbd><span>Bomben</span><kbd>Z</kbd><span>Bombenvisier</span><kbd>F</kbd><span>Klappen</span><kbd>G</kbd><span>Fahrwerk</span><kbd>B</kbd><span>Bremse</span><kbd>C</kbd><span>Ansicht</span><kbd>J</kbd><span>Radar aus/an</span><kbd>O</kbd><span>Info</span><kbd>I</kbd><span>Modell</span><kbd>N</kbd><span>Rückspiegel</span><kbd>H</kbd><span>Horizont-Hilfe</span></div>", "jet": "<div class=\"tasten\"><kbd>W S</kbd><span>Gas</span><kbd>A D</kbd><span>Rollen</span><kbd>Q E</kbd><span>Ruder</span><kbd>Leertaste</kbd><span>Feuer</span><kbd>1 2 3 4</kbd><span>Radar, IR, Kanone, Boden</span><kbd>R</kbd><span>Radarziel</span><kbd>X</kbd><span>Rakete</span><kbd>T</kbd><span>Chaff</span><kbd>U</kbd><span>Flares</span><kbd>B</kbd><span>Bremse</span><kbd>F</kbd><span>Klappen</span><kbd>G</kbd><span>Fahrwerk</span><kbd>C</kbd><span>Ansicht</span><kbd>J</kbd><span>Radar aus/an</span><kbd>O</kbd><span>Info</span><kbd>Y 3 s</kbd><span>Ausstieg</span></div>"};
+const TASTEN={"land": "<div class=\"tasten\"><kbd>W S</kbd><span>Vor / zurück</span><kbd>A D</kbd><span>Lenken</span><kbd>Leertaste</kbd><span>Feuer</span><kbd>Z</kbd><span>Visier</span><kbd>C</kbd><span>Ansicht</span><kbd>J</kbd><span>Radar aus/an</span><kbd>M</kbd><span>Ton</span><kbd>Esc</kbd><span>Pause</span><kbd>Maus</kbd><span>Zielen</span><kbd>E</kbd><span>Entfernung messen</span><kbd>Q</kbd><span>Entfernung kleiner</span><kbd>Rad</kbd><span>Zoom</span><kbd>N</kbd><span>Nachtsicht</span></div>", "air": "<div class=\"tasten\"><kbd>W S</kbd><span>Gas</span><kbd>A D</kbd><span>Rollen</span><kbd>Leertaste</kbd><span>Feuer</span><kbd>Z</kbd><span>Bombenvisier</span><kbd>C</kbd><span>Ansicht</span><kbd>J</kbd><span>Radar aus/an</span><kbd>M</kbd><span>Ton</span><kbd>Esc</kbd><span>Pause</span><kbd>Q E</kbd><span>Ruder</span><kbd>↓ · L</kbd><span>Looping</span><kbd>X</kbd><span>Bomben</span><kbd>F</kbd><span>Klappen</span><kbd>G</kbd><span>Fahrwerk</span><kbd>B</kbd><span>Bremse</span><kbd>O</kbd><span>Info</span><kbd>I</kbd><span>Modell</span><kbd>N</kbd><span>Rückspiegel</span><kbd>H</kbd><span>Horizont-Hilfe</span></div>", "jet": "<div class=\"tasten\"><kbd>W S</kbd><span>Gas</span><kbd>A D</kbd><span>Rollen</span><kbd>Leertaste</kbd><span>Feuer</span><kbd>Z</kbd><span>Radarziel</span><kbd>C</kbd><span>Ansicht</span><kbd>J</kbd><span>Radar aus/an</span><kbd>M</kbd><span>Ton</span><kbd>Esc</kbd><span>Pause</span><kbd>Q E</kbd><span>Ruder</span><kbd>1 2 3 4</kbd><span>Radar, IR, Kanone, Boden</span><kbd>X</kbd><span>Rakete</span><kbd>T</kbd><span>Chaff</span><kbd>U</kbd><span>Flares</span><kbd>B</kbd><span>Bremse</span><kbd>F</kbd><span>Klappen</span><kbd>G</kbd><span>Fahrwerk</span><kbd>O</kbd><span>Info</span><kbd>Y 3 s</kbd><span>Ausstieg</span></div>"};
 function toggleRadar(){
   if(game.mode!=='play'&&game.mode!=='land')return;
   const aus=document.body.classList.toggle('radaraus');
@@ -3264,6 +3268,7 @@ function toggleRadar(){
   if(game.mode==='play')showMsg(aus?'Radar aus':'Radar an',true,1.2);
 }
 addEventListener('keydown',e=>{if(e.code==='KeyJ'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)toggleRadar();},true);
+$('goBtn').addEventListener('click',()=>document.body.classList.remove('radaraus'),true);   // neuer Start, Radar an
 for(const id of ['radarBox','lRadarBox'])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();toggleRadar();});
 function wantFire(){return game.view!=='bomb'&&!!(keys.Space||mouseFire||touchState.fire);}
 function wantBrake(){
@@ -4123,9 +4128,12 @@ function enemyScan(pl,dt){
   if(best!==d.source){d.source=best;d.kind=kind;d.timer=0;}
   if(!best)return;
   d.timer+=dt;
-  if(d.timer>=(d.kind==='ir'?1.25:2.12)){
-    launchRound(best,pl,d.kind);d.source=null;d.timer=0;
-    d.cool=settings.diff==='veteran'?8.5:12.5;
+  if(d.timer>=(d.kind==='ir'?1:1.6)){
+    // Anti-Radar-Rakete: folgt deinem Radar. Radar aus (J), und sie verliert dich.
+    if(launchRound(best,pl,d.kind)&&d.kind==='radar'&&!document.body.classList.contains('radaraus')&&Math.random()<.45)
+      scan.rounds[scan.rounds.length-1].arm=true;
+    d.source=null;d.timer=0;
+    d.cool=settings.diff==='veteran'?5:7.5;
   }
 }
 function warnPilot(pl,dt){
@@ -4148,6 +4156,7 @@ function warnPilot(pl,dt){
 // Flugsequenz im Spiel: Abwurf, Zündung, optische Beschleunigung, eigene Radarphase.
 function stepRound(r,dt){
   const t=r.target,node=r.node,p=node.position;
+  if(r.arm&&!r.lost&&document.body.classList.contains('radaraus')){r.lost=true;r.life=Math.min(r.life,r.age+1.2);showMsg('Anti-Radar-Rakete verliert dich',true,2);}
   if(t.dying||t.down||t.pilotDead||r.age>=r.life)return true;
   const steps=Math.max(1,Math.ceil(dt*90)),h=dt/steps;
   for(let i=0;i<steps;i++){
@@ -4293,6 +4302,7 @@ function drawDefense(c,pl){
   const d=defense,active=d.warn==='active'||d.warn==='heat',urgent=active;
   const r=incoming(),source=r?.node.position||d.source?.pos;
   const label=({active:'2 · RADAR AKTIV',heat:'IR · NAHBEREICH',lock:'1 · RADAR-LOCK · WARTEN',ir:'IR · ANNÄHERUNG'})[d.warn]||(d.feedback>0?'RAKETE ABGELENKT':'');
+  const arm=r&&r.arm?(isTouch?'ANTI-RADAR · RADAR ANTIPPEN!':'ANTI-RADAR · J = RADAR AUS!'):'';
   const cm=(isTouch?'CHAFF ':'T  CHAFF ')+pl.chaff+(isTouch?'    FLARES ':'    U  FLARES ')+pl.flares+(pl.brakePos>.01?'    B  LUFTBREMSE '+Math.round(pl.brakePos*100)+'%':'');
 
   c.save();c.textAlign='center';c.font='bold 12px monospace';
@@ -4301,7 +4311,7 @@ function drawDefense(c,pl){
   if(!isTouch){c.fillStyle='#061a29c7';c.fillRect((W-w)/2,y-14,w,22);c.fillStyle=pl.chaff||pl.flares?'#bceaff':'#ffb17a';c.fillText(cm,W/2,y+1);}
   if(label){
     const color=urgent?'#ff7562':d.warn?'#ffcd70':'#7ef6ce';
-    const line=label+(active?(d.warn==='heat'?(pl.flares?(isTouch?'   FLARES':'   U  FLARES'):'   AUSWEICHEN'):(pl.chaff?(isTouch?'   CHAFF':'   T  CHAFF'):'   AUSWEICHEN')):'');
+    const line=arm||label+(active?(d.warn==='heat'?(pl.flares?(isTouch?'   FLARES':'   U  FLARES'):'   AUSWEICHEN'):(pl.chaff?(isTouch?'   CHAFF':'   T  CHAFF'):'   AUSWEICHEN')):'');
     c.font='bold '+(W<760?12:14)+'px monospace';
     const width=c.measureText(line).width+30,top=Math.max(48,Math.min(H*.31,settings.mirror?164:96));
     c.fillStyle='#09131fdf';c.fillRect((W-width)/2,top,width,31);
@@ -11229,7 +11239,8 @@ function bindInput(){
     else if(c==='KeyQ')rangeStep(-1);
     else if(c==='KeyM')toggleSound();
     else if(c==='KeyN')cycleNv();
-    else if(c==='KeyF'||c==='Enter')playerFire();
+    else if(c==='Space'||c==='KeyF'||c==='Enter')playerFire();
+    else if(c==='KeyZ'||c==='KeyC')setSight(!V.sight);
   },true);
   addEventListener('keyup',e=>{In.keys[e.code]=false;});
   addEventListener('blur',resetInput);
@@ -11623,7 +11634,7 @@ const ctx={
     particles.emit(p.x,p.y,p.z,0,0,0,.18,big?8:3,big?16:6,C_FLASH0,C_FLASH1,0,0);audio.boom(p);
   },
   dirtBurst,
-  input:{fireHeld:()=>In.fireId>=0||!!In.mouse||!!(In.keys.KeyF||In.keys.Enter),get keys(){return In.keys;},joy:()=>({x:In.jx,y:In.jy})},
+  input:{fireHeld:()=>In.fireId>=0||!!In.mouse||!!(In.keys.Space||In.keys.KeyF||In.keys.Enter),get keys(){return In.keys;},joy:()=>({x:In.jx,y:In.jy})},
   hud:{get root(){return el.hud;},msg,get ammo(){return el.ammo;},get count(){return el.count;},get fire(){return el.fire;},project,ring,
     addButton(id,text,onTap){const b=document.createElement('button');b.id=id;b.textContent=text;el.hud.appendChild(b);
       b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!game.paused)onTap();});return b;}},
@@ -11875,7 +11886,7 @@ function clearGround(){
 function findSite(pl){
   const head=Math.atan2(pl.fwd.x,pl.fwd.z);
   for(let i=0;i<600;i++){
-    const a=i<300?head+rnd(-1.3,1.3):rnd(0,2*PI),d=stock(pl,'agm')?rnd(2400,3800):rnd(3200,5800),x=pl.pos.x+Math.sin(a)*d,z=pl.pos.z+Math.cos(a)*d;
+    const a=i<300?head+rnd(-1.3,1.3):rnd(0,2*PI),d=stock(pl,'agm')?rnd(1900,3000):rnd(2200,3400),x=pl.pos.x+Math.sin(a)*d,z=pl.pos.z+Math.cos(a)*d;
     if(!goodGround(x,z)||Math.hypot(x,z)>5200)continue;
     let ok=0;for(let k=0;k<6;k++)if(goodGround(x+Math.sin(k)*90,z+Math.cos(k)*90))ok++;
     if(ok>=(i<450?5:3))return[x,z];
@@ -11888,7 +11899,7 @@ function spawnGroup(){
   const foe=allied(pl.type)?'ost':'west',pool=sideTanks(foe),aaType=foe==='ost'?'tunguska':'gepard';
   const armed=!!stock(pl,'agm');   // Maverick o. Ä. geladen: größere, fahrende Kolonne
   const [cx,cz]=findSite(pl),yaw=rnd(0,2*PI),speed=armed?rnd(4,7):Math.random()<.65?rnd(3.5,6):0;
-  const nT=(armed?5:3)+(Math.random()<.5?1:0),nA=1+(G.wave>1||Math.random()<.5?1:0);
+  const nT=(armed?5:3)+(Math.random()<.5?1:0),nA=2+(G.wave>1?1:0);
   const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=-fz,rz=fx;
   const put=(type,aa,back,side)=>{
     let x=cx-fx*back+rx*side,z=cz-fz*back+rz*side;
@@ -11897,7 +11908,7 @@ function spawnGroup(){
   };
   const first=Math.floor(Math.random()*pool.length);
   for(let i=0;i<nT;i++)put(pool[(first+i)%pool.length],false,(i-1.5)*42,rnd(-14,14));
-  for(let i=0;i<nA;i++)put(aaType,true,i?70:-50,i?-55:60);
+  for(let i=0;i<nA;i++)put(aaType,true,[-50,70,10][i],[60,-55,130][i]);
   G.total=G.units.length;G.killed=0;
   if(!bulletsP._flak){
     const u=bulletsP.update.bind(bulletsP);
@@ -11909,11 +11920,11 @@ function startGround(type){
   clearGround();G.on=false;G.wave=0;
   if(!isJet(type))return;
   if(!G.tr)G.tr=Tracers(220,0xff7a35,.32,11,9.81);
-  G.tr.clear();G.on=true;G.time=0;G.grace=20;
+  G.tr.clear();G.on=true;G.time=0;G.grace=15;
   spawnGroup();
   /* Bedienhinweis nur einmal je Sitzung, kurz */
   if(stock(game.player,'agm')){G.grace=12;G.msgQ='Panzerkolonne voraus – BODEN wählen';G.msgT=8;}
-  else if(!G.hinweis){G.hinweis=true;G.msgQ='Bodenziele: Quadrate auf dem Radar';G.msgT=8;}
+  else{G.msgQ='Panzer und Flakpanzer voraus – Quadrate auf dem Radar';G.msgT=6;}
 }
 function killUnit(u,by){
   if(u.dead)return;
