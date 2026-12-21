@@ -165,3 +165,7 @@ Klassik bleibt unverändert.
 **Nachtrag Gepard:** bekommt Stinger: `flak.sam={name:'FIM-92 Stinger',n:4,reach:4800,speed:750,typ:'ir'}` (je 2 Rohre außen an den Kanonen).
 Tunguska: `typ:'funk'`, 8 Stück, Reichweite 8000 m, Ziel muss im Kreis bleiben. Stinger: Suchkopf muss kurz auf dem Ziel liegen (Ton, Kreis), danach fliegt sie
 selbst; FLARES lenken sie ab. Ausgleich: Tunguska weiter und mehr, Gepard „schießen und vergessen“. Der Knopf RAKETE gilt für beide.
+
+**Ausgleich Tunguska (Wunsch des Nutzers):** Die 9M311 trifft deutlich seltener als die Stinger. Richtwert bei gültigem Schuss auf ein
+ausweichendes Ziel ohne Täuschkörper: Stinger ca. 65 %, 9M311 ca. 35 % (nahe ca. 45 %, ab 6 km ca. 20 %). Umsetzen über Lenkfehler und kleineren
+Zündabstand, nicht über reines Würfeln: Der Spieler soll sehen, dass sie vorbeifliegt. Gilt für den Spieler und für die KI.
