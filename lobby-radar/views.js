@@ -8,7 +8,9 @@ function navHtml(){ const a=(v,t)=>`<a href="#${v}" data-v="${v}"${v===VIEW?' ar
   return `<div class="navg first">Arbeit</div>${a("stakeholder","Stakeholder")}${a("themen","Themen-Ranking")}<div class="navg">Daten</div>${a("personen","Personen")}${a("quellen","Quellen und Ausbau")}` }
 
 const initialen=p=>((p.vorname||"?")[0]+(p.nachname||"?")[0]).toUpperCase();
-const foto=(p,gross)=>{ const m=/^(fotos\/[\w-]+\.jpg)@(\d+),(\d+),(\d+),(\d+)$/.exec(p.bild||""), c=gross?" l":"";
+/* Das Bild kommt immer aus den mitgelieferten Daten (daten/*.js), nicht aus der Datenbank: so bleibt es richtig, auch wenn dort noch ein älteres Format steht. */
+let _bild=null; const bildVon=p=>{ if(!_bild){ _bild={}; for(const q of [...(window.MDB||[]),...(window.WEITERE||[])]) _bild[q.id]=q.bild } return _bild[p.id]||p.bild||"" };
+const foto=(p,gross)=>{ const m=/^(fotos\/[\w-]+\.jpg)@(\d+),(\d+),(\d+),(\d+)$/.exec(bildVon(p)), c=gross?" l":"";
   if(!m) return `<div class="ph${c}">${esc(initialen(p))}</div>`;
   return `<div class="ph${c}" role="img" aria-label="${esc(p.name)}" style="background:url(${m[1]}) ${+m[4]>1?+m[2]*100/(+m[4]-1):0}% ${+m[5]>1?+m[3]*100/(+m[5]-1):0}%/${+m[4]*100}% ${+m[5]*100}%"></div>` };
 const frChip=p=>p.ebene==="bundestag"?`<span class="fr">${esc(FR_KURZ[p.fraktion]||p.fraktion||"–")}</span>`:`<span class="fr">${p.ebene==="bundesrat"?"Bundesrat":"Hessen"}${p.partei?" "+esc(p.partei):""}</span>`;
@@ -36,10 +38,10 @@ function warumHtml(p,t){ const w=warum(p,t), zl=l=>l.map(z=>`<li class="ton-${z.
 
 /* ---------- Stakeholder ---------- */
 function vStakeholder(){ if(!loaded) return `<p class="muted">Daten werden geladen …</p>`; if(!P.length) return leer("Die Datenbank ist leer. Mit einem Klick werden Bundestag (630 Abgeordnete mit Reden), Bundesrat und die Hessische Landesregierung eingelesen.",true);
-  const all=themenAlle(), t=themaById(UI.thema)||all[0]; UI.thema=t.id;
+  const all=themenAlle(), t=themaById(UI.thema)||all[0]; UI.thema=t.id; const alt=(window.REDEN&&P.some(p=>p.ebene==="bundestag"&&p.reden_n===undefined))||(window.WEITERE&&!P.some(p=>p.ebene!=="bundestag"));
   const mark=t.stakeholder.map(s=>{ const p=P.find(x=>x.id===s.id); if(!p) return null; const k=koeff(p,t), c=chance(p,t,k).punkte; return {p,k,c,kombi:kombi(k.punkte,c),s} }).filter(Boolean).sort((a,b)=>b.kombi-a.kombi);
   const vor=sortRanking(rankingX(t),"kombi").filter(x=>!istStake(t,x.p.id)).slice(0,8);
-  return `<div class="tg" role="group" aria-label="Themen">${all.map(x=>`<button type="button" class="chip" data-wahl="${esc(x.id)}" aria-pressed="${x.id===t.id}">${esc(x.name)}${x.stakeholder.length?` <b>${x.stakeholder.length}</b>`:""}</button>`).join("")}<button type="button" class="chip neu" data-thema-neu>+ Neues Thema</button></div>
+  return (alt?`<div class="hint warn" style="margin-bottom:12px">Die gespeicherten Daten sind älter als die Seite (es fehlen Reden, Bundesrat oder Hessen). Auf „Quellen und Ausbau“ einmal „Alle Daten neu einlesen“ wählen. Notizen, Haltungen und Stakeholder bleiben erhalten.</div>`:"")+`<div class="tg" role="group" aria-label="Themen">${all.map(x=>`<button type="button" class="chip" data-wahl="${esc(x.id)}" aria-pressed="${x.id===t.id}">${esc(x.name)}${x.stakeholder.length?` <b>${x.stakeholder.length}</b>`:""}</button>`).join("")}<button type="button" class="chip neu" data-thema-neu>+ Neues Thema</button></div>
   <details class="box tpanel" open><summary><b>${esc(t.name)}</b> <span class="muted small">Thema auf- und zuklappen: Stichworte, Ausschüsse, Zuständigkeit</span></summary>
     ${t.hinweis?`<p class="small" style="margin-top:8px"><b>Zuständigkeit:</b> ${esc(t.hinweis)}</p>`:""}
     <p class="small" style="margin:8px 0 4px"><b>Stichworte:</b> ${(t.stichworte||[]).map(s=>`<span class="chip">${esc(s)}</span>`).join(" ")||"–"}</p>
