@@ -1,0 +1,25 @@
+/* Aufgeräumter Hangar: Fahrzeug in der Mitte, Start unten rechts (darunter Platz für das Netlify-Schild) */
+body.hangarneu #menu{background:linear-gradient(180deg,#071523b8,transparent 17%,transparent 62%,#05101bb8 90%,#050e17d0)}
+body.hangarneu #menu #menuR{--w:300px;left:auto;right:calc(env(safe-area-inset-right,0px) + 14px);top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 66px);transform:none;display:flex;flex-direction:column;align-items:stretch;gap:6px;width:var(--w);max-width:var(--w);margin:0;text-align:center}
+body.hangarneu #menu #menuR>*{margin:0;width:100%;box-sizing:border-box}
+body.hangarneu #menu #menuR #startSel,body.hangarneu #menu #menuR #landDay{display:flex;gap:6px;justify-content:stretch}
+body.hangarneu #menu #menuR #startSel button,body.hangarneu #menu #menuR #landDay button{flex:1;min-height:40px;padding:6px}
+body.hangarneu.landtab #menu #menuR #startSel,body.hangarneu.landtab #menu #menuR #loadButton{display:none}
+body.hangarneu:not(.landtab) #menu #menuR #landDay{display:none}
+body.hangarneu #menu #menuR #loadButton{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:6px 10px;overflow:hidden;white-space:nowrap}
+body.hangarneu #menu #menuR #goBtn{width:100%;min-width:0;min-height:72px;font-size:23px;padding:8px 14px;white-space:nowrap;box-shadow:0 6px 22px #0007}
+body.hangarneu #menu #menuL{left:calc(env(safe-area-inset-left,0px) + 3vw);bottom:calc(env(safe-area-inset-bottom,0px) + 4.5vh);max-width:calc(100vw - 300px - 3vw - 40px);pointer-events:auto}
+body.hangarneu #menu #menuL>.row{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none;touch-action:pan-x;overscroll-behavior:contain;padding:1px}
+body.hangarneu #menu #menuL>.row .btn{flex:0 0 auto;touch-action:pan-x;min-height:38px}
+body.hangarneu #menu #menuL #tarnPick{max-width:100%}
+body.hangarneu #menu #hint{width:auto;max-width:56vw;bottom:1vh;white-space:nowrap;overflow:hidden}
+body.hangarneu #menu #installTip{top:54px;bottom:auto}
+@media(max-width:980px),(max-height:550px){
+  body.hangarneu #menu #menuR{--w:236px}
+  body.hangarneu #menu #menuR #goBtn{min-height:60px;font-size:20px}
+  body.hangarneu #menu #menuL{max-width:calc(100vw - 236px - 3vw - 34px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
+  body.hangarneu #menu #hint,body.hangarneu #menu #loadSummary{display:none}
+  body.hangarneu #menu #menuL #airName{font-size:19px}
+  body.hangarneu #menu #menuL #maker{display:none}
+}
+body.hangarneu #menuL .fleet button{min-height:36px}

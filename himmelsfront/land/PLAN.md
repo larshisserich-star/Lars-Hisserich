@@ -169,3 +169,26 @@ selbst; FLARES lenken sie ab. Ausgleich: Tunguska weiter und mehr, Gepard „sch
 **Ausgleich Tunguska (Wunsch des Nutzers):** Die 9M311 trifft deutlich seltener als die Stinger. Richtwert bei gültigem Schuss auf ein
 ausweichendes Ziel ohne Täuschkörper: Stinger ca. 65 %, 9M311 ca. 35 % (nahe ca. 45 %, ab 6 km ca. 20 %). Umsetzen über Lenkfehler und kleineren
 Zündabstand, nicht über reines Würfeln: Der Spieler soll sehen, dass sie vorbeifliegt. Gilt für den Spieler und für die KI.
+
+## Flugzeuge ohne Rumpfwert (vom Nutzer freigegeben)
+
+Modul `himmelsfront/schaden/schaden.js` (Agent E): `const SCHADEN=(()=>{…})();` mit `init()`, Reihenfolge TARN → SCHADEN → LAND → FLAK.
+Gilt für alle Flugzeuge (Spieler, Gegner, Bomber) in Klassik und Jet-Test. Es gibt keinen Gesamtwert mehr. Ein Abschuss entsteht nur durch:
+Flügel oder Leitwerk ab, Pilot ausgefallen, Tank ausgebrannt/explodiert, Absturz nach Motorausfall oder Schäden.
+- Schnittstelle für andere Module: `SCHADEN.blast(ac,punkt,staerke,vomSpieler,grund)` = Splitterwirkung einer Explosion auf die nahen Zonen
+  (Abstand und Lage zählen). FLAK benutzt das für Raketen und Annäherungszünder, sonst `zoneHit` für direkte Treffer.
+- `damage(ac,x,by)` bleibt als Name erhalten und verteilt je nach Ursache auf Zonen; `9999` bleibt „sofort zerstört“.
+- `ac.hp` bleibt nur als abgeleiteter Anzeigewert erhalten (schwächste wichtige Zone) und löst selbst keinen Abschuss aus.
+- Stürzt ein Gegner nach Treffern des Spielers später ab, zählt der Abschuss für den Spieler.
+- Anzeige: statt Rumpfbalken das am stärksten beschädigte Bauteil.
+- Dauer bis zum Abschuss im Mittel wie bisher (±20 %), gemessen mit automatischen Testkämpfen vorher/nachher.
+
+## Hangar aufräumen (Agent C)
+
+Modul `himmelsfront/hangar/hangar.js` + `hangar.css`: `const HANGAR=(()=>{…})();` mit `init()`. Reihenfolge TARN → SCHADEN → HANGAR → LAND → FLAK.
+- Licht und Boden: keine überstrahlte weiße Fläche mehr, helle Flugzeuge heben sich ab. Boden reicht bis an die Wände, kein Nichts am unteren Rand.
+- Kisten und Einrichtung ordentlich, nichts steckt ineinander. Räder stehen sauber auf dem Boden, weicher Schatten an der richtigen Stelle.
+- Zuladung: Bomben, Raketen und Luft-Boden-Waffen hängen sichtbar an Trägern direkt unter Flügel/Rumpf, nichts schwebt, nichts steckt im
+  Fahrwerk oder Rumpf. Was im Dialog gewählt ist, hängt sofort sichtbar dran. Gilt genauso im Flug.
+- „Losfliegen“ (Land: „Losfahren“) wieder unten, deutlich größer, rechte Seite. Die Ecke unten rechts bleibt frei für das Netlify-Schild
+  (mindestens 220 × 56 px ab Bildschirmrand). Nichts verdeckt das Fahrzeug in der Mitte.
