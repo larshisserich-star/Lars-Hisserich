@@ -2546,7 +2546,7 @@ function hangarSetPlane(type){
   const [make,name,summary]=roster[type];
   $('maker').textContent=make;$('airName').textContent=name;$('planeInfo').textContent=summary;
   refreshLoadout();
-  $('hint').textContent=jet?'1 Radar · 2 IR · R Radarziel · X Start · T Chaff · U Flares · B Bremse · Y 3 s Ausstieg':'W/S Gas    ·    G Fahrwerk    ·    F Klappen    ·    C Kamera    ·    Z Visier    ·    X Abwurf    ·    I Modell    ·    O Info    ·    Esc Pause';
+  $('hint').textContent=jet?'1 Radar · 2 IR · 3 Kanone · R Radarziel · X Start · T Chaff · U Flares · B Bremse · Y 3 s Ausstieg':'W/S Gas    ·    G Fahrwerk    ·    F Klappen    ·    C Kamera    ·    Z Visier    ·    X Abwurf    ·    I Modell    ·    O Info    ·    Esc Pause';
 }
 function hangarUpdate(){
   hangar.turn.rotation.y=hangar.ang;
@@ -2791,7 +2791,7 @@ $('chaffBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropag
 $('ejectBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();e.currentTarget.setPointerCapture(e.pointerId);beginHold('touch');});
 for(const event of ['pointerup','pointercancel','lostpointercapture'])$('ejectBtn').addEventListener(event,()=>{if(rescue.key==='touch')cancelHold();});
 $('flareBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();releaseFlares();});
-$('weaponBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();selectWeapon(game.player?.weapon==='ir'?'radar':'ir');});
+$('weaponBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();nextWeapon();});
 const flapNames=['Aus','Kampf','Start','Landung'];
 const flapLimits=[Infinity,Infinity,380,300];
 function flapLimit(pl){
@@ -2830,7 +2830,7 @@ function openPause(menu){
   if(menu){
     $('oAssist').checked=!!settings.assist;$('oMouse').checked=settings.mouse;$('oDiff').value=settings.diff;$('oMirror').checked=settings.mirror;$('oVoice').checked=!!settings.voice;$('oQual').value=settings.quality;$('oInvert').checked=settings.invert;$('oSound').checked=settings.sound;$('oSens').value=settings.sens;
     $('pauseHint').textContent=isTouch?'Rechts steuern · links Gas und Feuer · Visier für Bomben · Klappen schalten zyklisch':'W/S Gas · A/D Rollen · Q/E Ruder · ↓ oder L halten für Looping · F Klappen weiter · Umschalt+F zurück · G Fahrwerk · B Bremse · I Modell · Z Bombenvisier · X Abwurf · C Ansicht · N Spiegel · V Rückblick · H Horizont · M Ton · P Vollbild';
-    if(isJet(game.player.type))$('pauseHint').textContent=isTouch?'RADAR / IR wechselt die Raketenart · ZIEL wählt den Radarkontakt · IR-Ziel im Kreis halten · FEUER bei Grün startet die Rakete · CHAFF und FLARES wirken bei roter Warnung · AUSSTIEG 3 Sekunden halten':'1 Radar · R Radarziel · 2 IR · Wärmequelle im Kreis halten · X bei Grün feuern · T Chaff und U Flares jederzeit, wirksam bei passender roter Warnung · Y 3 Sekunden für Ausstieg halten · B Luftbremse · G Fahrwerk · F Klappen · C Ansicht · I Modell · P Vollbild';
+    if(isJet(game.player.type))$('pauseHint').textContent=isTouch?'KANONE / RADAR / IR wechselt die Waffe · ZIEL wählt den Radarkontakt · IR-Ziel im Kreis halten · mit RADAR oder IR startet FEUER bei Grün die Rakete · CHAFF und FLARES wirken bei roter Warnung · AUSSTIEG 3 Sekunden halten':'1 Radar · R Radarziel · 2 IR · Wärmequelle im Kreis halten · X bei Grün feuern · T Chaff und U Flares jederzeit, wirksam bei passender roter Warnung · Y 3 Sekunden für Ausstieg halten · B Luftbremse · G Fahrwerk · F Klappen · C Ansicht · I Modell · P Vollbild';
     $('pause').classList.remove('hide');
   }
   try{if(document.pointerLockElement)document.exitPointerLock();}catch(e){}
@@ -2880,7 +2880,7 @@ addEventListener('keydown',e=>{
   else if(c==='KeyX'&&game.player&&!game.paused)payloadAction(game.player);
   else if(c==='KeyT'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)releaseChaff();
   else if(c==='KeyU'&&!e.ctrlKey&&!e.metaKey&&!e.altKey)releaseFlares();
-  else if((c==='Digit1'||c==='Digit2')&&!e.ctrlKey&&!e.metaKey&&!e.altKey)selectWeapon(c==='Digit1'?'radar':'ir');
+  else if((c==='Digit1'||c==='Digit2'||c==='Digit3')&&!e.ctrlKey&&!e.metaKey&&!e.altKey)selectWeapon(c==='Digit1'?'radar':c==='Digit2'?'ir':'gun');
   else if(c==='KeyG'&&game.player&&!game.paused)toggleGear(game.player);   // B (Bremse) wird gehalten, siehe wantBrake()
   else if(c==='Escape'){if(game.paused&&game.pauseMenu)closePause();else if(!game.paused)openPause(true);}
 });
@@ -3031,14 +3031,14 @@ for(const n of ['gesturestart','gesturechange','dblclick'])document.addEventList
 document.addEventListener('touchmove',e=>{
   if(!(e.target.closest&&e.target.closest('#pause .panel,#loadDialog,.inspect #sysCard,#parts,#err,input[type=range]')))e.preventDefault();
 },{passive:false});
-/* Jets: FEUER schießt die Kanone und, sobald ein Ziel gelockt ist, eine Rakete je Druck. */
-let fireMissileDone=false;
+/* Jets mit Raketenwahl: FEUER startet eine Rakete je Druck, sobald das Ziel gelockt ist. */
+let fireMissileDone=false,fireHintDone=false;
 function autoMissile(pl){
-  if(!wantFire()){fireMissileDone=false;return;}
-  if(fireMissileDone||!isJet(pl.type)||pl.dying||pl.down||pl.onGround||pl.launchDelay>0||!pl.missiles)return;
+  if(!wantFire()){fireMissileDone=fireHintDone=false;return;}
+  if(fireMissileDone||!isJet(pl.type)||pl.guns||pl.dying||pl.down||pl.onGround||pl.launchDelay>0||!pl.missiles)return;
   const ir=pl.weapon==='ir',t=ir?heat.target:scan.target;
   const locked=ir?(heat.progress>=1&&enemyTargets().includes(t)&&heatSpot(pl,t,heatRing(pl))):(!!t&&scan.progress>=1&&radarList(pl).includes(t));
-  if(!locked)return;
+  if(!locked){if(!fireHintDone){fireHintDone=true;showMsg(ir?'Wärmesignal im Kreis halten':'Radar-LOCK abwarten',false,1);}return;}
   fireMissileDone=true;payloadAction(pl);
 }
 function wantFire(){return game.view!=='bomb'&&!!(keys.Space||mouseFire||touchState.fire);}
@@ -3601,7 +3601,7 @@ function roundLabel(pl,k){return k==='ir'?missileName(pl.type,k):pl.radarName;}
 function equipWeapons(ac,mix){
   const [nr,ni,name]=rackSpec(ac.type,mix);
   fitStores(ac.P,mix);ac.missiles=nr+ni;ac.launchDelay=0;ac.radarName=name;
-  ac.weapon=nr?'radar':'ir';ac.chaff=ac.flares=16;
+  ac.weapon=nr?'radar':'ir';ac.guns=true;ac.chaff=ac.flares=16;
 }
 
 
@@ -3620,8 +3620,19 @@ function equipWeapons(ac,mix){
 function selectWeapon(kind){
   const pl=game.player;
   if(game.mode!=='play'||game.paused||!pl||!isJet(pl.type)||pl.dying||pl.down)return;
+  if(kind==='gun'){pl.guns=true;return;}
   if(!stock(pl,kind))return showMsg((kind==='ir'?'Infrarot':'Radar')+' · leer',false,1.15);
+  pl.guns=false;
   if(pl.weapon!==kind){pl.weapon=kind;radarSelect(null);resetHeat();}
+}
+/* Jets: immer nur eine Waffe aktiv. Reihenfolge Kanone → Radar → IR, leere werden übersprungen. */
+function nextWeapon(){
+  const pl=game.player;if(!pl)return;
+  const now=pl.guns?'gun':pl.weapon,order=['gun','radar','ir'];
+  for(let k=1;k<=order.length;k++){
+    const kind=order[(order.indexOf(now)+k)%order.length];
+    if(kind==='gun'||stock(pl,kind))return selectWeapon(kind);
+  }
 }
 function syncPayload(P,rack,count){
   if(!P.bombMeshes)return;
@@ -3701,7 +3712,7 @@ function playerGuns(pl,dt){
   if(pl.flashOff>0){pl.flashOff-=dt;if(pl.flashOff<=0)P.flashes.forEach(f=>f.visible=false);}
   if(pl===game.player)autoMissile(pl);
   pl.fireT-=dt;
-  if(wantFire()&&!pl.dying&&!pl.down){
+  if(wantFire()&&!(isJet(pl.type)&&!pl.guns)&&!pl.dying&&!pl.down){
     let n=0;
     while(pl.fireT<=0&&n<3){
       const i=pickMuzzle(pl);
@@ -4004,7 +4015,8 @@ function payloadAction(pl){
   }else if(!target||scan.progress<1||!radarList(pl).includes(target))return showMsg('Radar-LOCK abwarten',false,1);
   if(launchRound(pl,target)){
     if(ir)resetHeat();
-    if(pl.missiles&&!stock(pl,pl.weapon))selectWeapon(ir?'radar':'ir');
+    if(pl.missiles&&!stock(pl,pl.weapon)){const guns=pl.guns;selectWeapon(ir?'radar':'ir');pl.guns=guns;}
+    if(!pl.missiles)pl.guns=true;
     if(!pl.missiles)radarSelect(null);
   }
 
@@ -4101,9 +4113,10 @@ function drawLock(c,pl){
     locked?(ir?'IR BEREIT':'LOCK')+' · P '+odds+' %'+(isTouch?' · FEUER':' · FEUER/X'):
     target?(ir?'WÄRME ':'ERFASSE ')+Math.round(track.progress*100)+' %':!ir&&scan.ownActive>0?'RAKETENRADAR AKTIV':st.band.toUpperCase()+' · '+reachText(st);
   const label=(isTouch?'':pl.weapon==='ir'?'2  ':'1  ')+roundLabel(pl,pl.weapon)+' × '+stock(pl,pl.weapon)+'   /   '+status;
-  const y=H-(isTouch?8:89),w=Math.min(W-8,c.measureText(label).width+26);
+  const shown=pl.guns?(isTouch?'':'3  ')+'KANONE × '+Math.round(pl.ammo.cn):label;
+  const y=H-(isTouch?8:89),w=Math.min(W-8,c.measureText(shown).width+26);
   c.fillStyle='rgba(5,22,32,.84)';c.fillRect((W-w)/2,y-16,w,25);
-  c.fillStyle=ink;c.fillText(label,W/2,y+1,w-12);c.restore();
+  c.fillStyle=ink;c.fillText(shown,W/2,y+1,w-12);c.restore();
 }
 function bombStart(pl,p,v){
   const mount=pl.P.bombMeshes[Math.max(0,pl.bombs-1)];
@@ -5087,7 +5100,7 @@ function startGame(type,mode){
   resetConvoy();convoy.wait=game.startMode==='runway'?45:4;hitFx.t=0;dmgFx.t=0;hitTimes.length=0;
   resetBombers();game.bomberT=game.startMode==='runway'?55:35;
   if(game.startMode==='runway')showMsg((isTouch?'Gas hoch':'W Gas')+' · ab '+(isJet(type)?240:isHeavy(type)?200:165)+' km/h sanft ziehen · '+(isTouch?'dann FAHRWERK':'G Fahrwerk einfahren'),true,5);
-  else if(isJet(type)&&!isTouch)showMsg('1 Radar · 2 IR · R Radarziel · X Start · T Chaff · U Flares · Y 3 s Ausstieg',true,6);
+  else if(isJet(type)&&!isTouch)showMsg('1 Radar · 2 IR · 3 Kanone · R Radarziel · X Start · T Chaff · U Flares · Y 3 s Ausstieg',true,6);
   $('assist').classList.toggle('hide',!settings.assist);
   applyView();pl.sync(0);
   game._last=performance.now();
@@ -5853,7 +5866,7 @@ function updateHud(){
     if(bf){const b2=$('ammoBar2');b2.style.width=(f2*100)+'%';b2.style.background=f2<.1?'#e2513b':(f2<.2?'#e8b934':'');}
     $('vBombN').textContent=String(isJet(pl.type)?stock(pl,'radar')+' R / '+stock(pl,'ir')+' IR':pl.bombs);
     if(isTouch&&isJet(pl.type)){
-      $('weaponBtn').textContent=pl.weapon==='ir'?'IR ⇄':'RADAR ⇄';
+      $('weaponBtn').textContent=pl.guns?'KANONE ⇄':pl.weapon==='ir'?'IR ⇄':'RADAR ⇄';
       $('brakeBtn').textContent=pl.onGround?'BREMSE':'LUFTBR.';
       $('chaffBtn').textContent='CHAFF '+pl.chaff;$('flareBtn').textContent='FLARES '+pl.flares;
       $('sightBtn').textContent=pl.weapon==='ir'?'IR-KREIS':'ZIEL';
