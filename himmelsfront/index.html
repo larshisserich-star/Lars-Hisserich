@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <title>Himmelsfront · Flugstaffel</title>
 <meta name="description" content="Himmelsfront – 3D-Flugspiel mit Jägern, Bombern, Jet-Test, Infrarotsuchkreis, Radar und Schleudersitz.">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b0f14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Himmelsfront">
 
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
@@ -110,6 +117,19 @@ body.sm #msg{top:33%;font-size:18px;letter-spacing:.06em;padding:0 12px}body.sm 
 #menu #menuR{left:50%;right:auto;bottom:auto;top:max(64px,15vh);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;width:max-content}
 #menu #menuR #startSel{margin:0}
 #menu #menuR #goBtn{width:auto;min-width:240px}
+/* Safari: Seite steht fest, kein Mitscrollen und kein Doppeltipp-Zoom */
+html,body{position:fixed;inset:0;width:100%;overflow:hidden;overscroll-behavior:none}
+body{-webkit-touch-callout:none;touch-action:none}
+*{touch-action:manipulation}
+#gl,#touch,#touch *,#joyZone,#joyZone *,#airframe,#bRear,#bMenu{touch-action:none}
+#touch .quiet{display:none!important}
+body.sm #thrLbl{display:none}
+/* Hangar am Handy: nur das Nötige */
+body.touch #saveCode,body.touch #homeView,body.touch #previewDamage,body.touch #hint{display:none!important}
+#menu #installTip{position:absolute;right:12px;bottom:10px;max-width:250px;padding:9px 34px 9px 12px;border-radius:8px;background:#0b1c2bf2;border:1px solid var(--accent);color:var(--ice);font:13px/1.4 "Segoe UI",Arial,sans-serif}
+#menu #installTip[hidden]{display:none}
+#menu #installTip button{position:absolute;right:4px;top:4px;padding:2px 7px;font-size:12px}
+@media(pointer:coarse) and (max-height:550px){#menu #menuL{left:3vw;bottom:10px;max-width:96vw}#menu #title,#menu #tools{top:10px}#menu #title{left:3vw}#menu #tools{right:3vw}#menu #menuR{top:54px}#menuL #airName{font-size:18px}#menu #installTip{top:54px;bottom:auto;max-width:190px}}
 /* Aufgeräumte Anzeige: Einzelwerte erst nach Antippen von Info */
 body:not(.info) #hud #stat,body:not(.info) #kills,body:not(.info) #mis,body:not(.info) #eng,body:not(.info) #assist,body:not(.info) #systems:not(.inspect):not(.peek){display:none!important}
 #hud #infoBtn{pointer-events:auto;cursor:pointer;display:block;margin-top:5px;padding:6px 11px;color:var(--ink);font:600 12px "Segoe UI",Arial,sans-serif;text-align:left;max-width:230px}
@@ -294,6 +314,7 @@ body.sm #systems.peek #sysPlot{height:min(37vh,190px)}
   </div>
   <div id="menuR"><button id="loadButton" class="btn sm" aria-haspopup="dialog">Zuladung <span id="loadSummary"></span></button><div id="startSel"><button class="btn sm on" id="stAir">Luftstart</button><button class="btn sm" id="stRwy">Startbahn</button></div><button class="btn big" id="goBtn">Losfliegen &nbsp; ›</button></div>
   <div id="hint"></div>
+  <div id="installTip" hidden>Vollbild am iPhone: <b>Teilen</b> ⬆︎ → <b>Zum Home-Bildschirm</b><button id="installClose" aria-label="Schließen">✕</button></div>
 </div>
 <dialog id="loadDialog" aria-labelledby="loadTitle">
   <div class="loadPanel">
@@ -2809,7 +2830,7 @@ function openPause(menu){
   if(menu){
     $('oAssist').checked=!!settings.assist;$('oMouse').checked=settings.mouse;$('oDiff').value=settings.diff;$('oMirror').checked=settings.mirror;$('oVoice').checked=!!settings.voice;$('oQual').value=settings.quality;$('oInvert').checked=settings.invert;$('oSound').checked=settings.sound;$('oSens').value=settings.sens;
     $('pauseHint').textContent=isTouch?'Rechts steuern · links Gas und Feuer · Visier für Bomben · Klappen schalten zyklisch':'W/S Gas · A/D Rollen · Q/E Ruder · ↓ oder L halten für Looping · F Klappen weiter · Umschalt+F zurück · G Fahrwerk · B Bremse · I Modell · Z Bombenvisier · X Abwurf · C Ansicht · N Spiegel · V Rückblick · H Horizont · M Ton · P Vollbild';
-    if(isJet(game.player.type))$('pauseHint').textContent=isTouch?'RADAR / IR wechselt die Raketenart · ZIEL wählt den Radarkontakt · IR-Ziel im Kreis halten · RAKETE bei Grün · CHAFF und FLARES wirken bei roter Warnung · AUSSTIEG 3 Sekunden halten':'1 Radar · R Radarziel · 2 IR · Wärmequelle im Kreis halten · X bei Grün feuern · T Chaff und U Flares jederzeit, wirksam bei passender roter Warnung · Y 3 Sekunden für Ausstieg halten · B Luftbremse · G Fahrwerk · F Klappen · C Ansicht · I Modell · P Vollbild';
+    if(isJet(game.player.type))$('pauseHint').textContent=isTouch?'RADAR / IR wechselt die Raketenart · ZIEL wählt den Radarkontakt · IR-Ziel im Kreis halten · FEUER bei Grün startet die Rakete · CHAFF und FLARES wirken bei roter Warnung · AUSSTIEG 3 Sekunden halten':'1 Radar · R Radarziel · 2 IR · Wärmequelle im Kreis halten · X bei Grün feuern · T Chaff und U Flares jederzeit, wirksam bei passender roter Warnung · Y 3 Sekunden für Ausstieg halten · B Luftbremse · G Fahrwerk · F Klappen · C Ansicht · I Modell · P Vollbild';
     $('pause').classList.remove('hide');
   }
   try{if(document.pointerLockElement)document.exitPointerLock();}catch(e){}
@@ -2993,6 +3014,32 @@ function updatePlayerControls(dt){
     aimControl(pl,_C,_ctl);pitch=_ctl.pitch;roll=_ctl.roll;yaw=_ctl.yaw;
   }
   pl.inp.pitch=clamp(pitch,-1,1);pl.inp.roll=clamp(roll,-1,1);pl.inp.yaw=clamp(yaw,-1,1);
+}
+/* Safari ignoriert user-scalable: Zoomen und Ziehen der Seite hier abfangen. */
+/* Als App: Vollbild-Hinweis, Vollbild beim ersten Antippen, Offline-Speicher */
+{
+  const standalone=matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches||navigator.standalone===true;
+  document.body.classList.toggle('touch',isTouch);
+  if(isTouch&&!standalone){
+    if(/iPhone|iPod/.test(navigator.userAgent))$('installTip').hidden=false;
+    else document.addEventListener('click',()=>{const el=document.documentElement;if(el.requestFullscreen&&!document.fullscreenElement)el.requestFullscreen().catch(()=>{});},{once:true});
+  }
+  $('installClose').onclick=()=>{$('installTip').hidden=true;};
+  if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+for(const n of ['gesturestart','gesturechange','dblclick'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{
+  if(!(e.target.closest&&e.target.closest('#pause .panel,#loadDialog,.inspect #sysCard,#parts,#err,input[type=range]')))e.preventDefault();
+},{passive:false});
+/* Jets: FEUER schießt die Kanone und, sobald ein Ziel gelockt ist, eine Rakete je Druck. */
+let fireMissileDone=false;
+function autoMissile(pl){
+  if(!wantFire()){fireMissileDone=false;return;}
+  if(fireMissileDone||!isJet(pl.type)||pl.dying||pl.down||pl.onGround||pl.launchDelay>0||!pl.missiles)return;
+  const ir=pl.weapon==='ir',t=ir?heat.target:scan.target;
+  const locked=ir?(heat.progress>=1&&enemyTargets().includes(t)&&heatSpot(pl,t,heatRing(pl))):(!!t&&scan.progress>=1&&radarList(pl).includes(t));
+  if(!locked)return;
+  fireMissileDone=true;payloadAction(pl);
 }
 function wantFire(){return game.view!=='bomb'&&!!(keys.Space||mouseFire||touchState.fire);}
 function wantBrake(){
@@ -3652,6 +3699,7 @@ function pickMuzzle(pl){
 function playerGuns(pl,dt){
   const P=pl.P;
   if(pl.flashOff>0){pl.flashOff-=dt;if(pl.flashOff<=0)P.flashes.forEach(f=>f.visible=false);}
+  if(pl===game.player)autoMissile(pl);
   pl.fireT-=dt;
   if(wantFire()&&!pl.dying&&!pl.down){
     let n=0;
@@ -4050,7 +4098,7 @@ function drawLock(c,pl){
   }
   const st=statsFor(pl),odds=target?gameOdds(st,pl.pos.distanceTo(target.pos)):null;
   const status=pl.onGround?'BODEN':!pl.missiles?'LEER':pl.launchDelay>0?'NACHLADEN':
-    locked?(ir?'IR BEREIT':'LOCK')+' · P '+odds+' %'+(isTouch?' · RAKETE':' · X'):
+    locked?(ir?'IR BEREIT':'LOCK')+' · P '+odds+' %'+(isTouch?' · FEUER':' · FEUER/X'):
     target?(ir?'WÄRME ':'ERFASSE ')+Math.round(track.progress*100)+' %':!ir&&scan.ownActive>0?'RAKETENRADAR AKTIV':st.band.toUpperCase()+' · '+reachText(st);
   const label=(isTouch?'':pl.weapon==='ir'?'2  ':'1  ')+roundLabel(pl,pl.weapon)+' × '+stock(pl,pl.weapon)+'   /   '+status;
   const y=H-(isTouch?8:89),w=Math.min(W-8,c.measureText(label).width+26);
@@ -5198,6 +5246,9 @@ function resize(){
   ovl.width=W*DPR;ovl.height=H*DPR;ovl.style.width=W+'px';ovl.style.height=H+'px';octx.setTransform(DPR,0,0,DPR,0,0);
 }
 addEventListener('resize',resize);
+// iPhone meldet nach dem Drehen oft noch die alte Größe: kurz danach nachmessen.
+addEventListener('orientationchange',()=>{setTimeout(resize,250);setTimeout(resize,800);});
+if(window.visualViewport)visualViewport.addEventListener('resize',resize);
 const _sp=new THREE.Vector3(),_sp2=new THREE.Vector3();
 function toScreen(v){
   _sp2.copy(v).applyMatrix4(camera.matrixWorldInverse);
@@ -5761,6 +5812,15 @@ function setInfo(open){
 }
 function updateHud(){
   const pl=game.player;if(!pl)return;
+  if(isTouch){
+    // Nur zeigen, was gerade gebraucht wird, damit die Mitte frei bleibt.
+    const jet=isJet(pl.type),warn=!!defense.warn,info=document.body.classList.contains('info');
+    const show=(id,on)=>$(id).classList.toggle('quiet',!on);
+    show('bombBtn',!jet);
+    show('chaffBtn',warn||info);show('flareBtn',warn||info);
+    show('ejectBtn',info||!!hudProblem(pl).text&&(pl.fire>0||pl.hp/pl.maxHp<.6||pl.eh<=0));
+    show('gearBtn',info||pl.onGround||pl.gearPos>.03||pl.pos.y<350);
+  }
   {const b=$('infoBtn'),pr=pl.dying?{text:'',crit:false}:hudProblem(pl),open=document.body.classList.contains('info');
    b.textContent=open?'✕ Info schließen':(pr.text?pr.text+' · antippen':'ⓘ Info');
    b.classList.toggle('alert',!open&&!!pr.text&&!pr.crit);b.classList.toggle('crit',!open&&pr.crit);}
