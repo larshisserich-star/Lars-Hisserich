@@ -152,6 +152,9 @@ body.schild #lSmoke{margin-bottom:46px}
 #lhud.nacht #lNight:not(.gone){display:block}
 #lRep{position:absolute;left:50%;top:62px;transform:translateX(-50%);padding:5px 12px;border-radius:7px;background:#0b1c2bd9;border:1px solid #ffbc51;color:#ffbc51;font:600 13px "Segoe UI",Arial,sans-serif;white-space:nowrap}
 #lRep.go{border-color:#72ffd1;color:#72ffd1}
+body:not(.landtab) #menu #menuR #landAmmo,#menu #menuR #landAmmo.leer{display:none}
+#menu #menuR #landAmmo{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 10px;border-radius:5px;background:#0b1c2bd9;border:1px solid #d5edf438;color:#e7f2f6;font:600 13px "Segoe UI",Arial,sans-serif}
+#landAmmo select{flex:1;min-width:0;background:#102533;color:#fff;border:1px solid #fff5;border-radius:5px;padding:6px;font:600 13px "Segoe UI",Arial,sans-serif}
 /* Aufgeräumte Anzeige: Einzelwerte erst nach Antippen von Info */
 body:not(.info) #hud #stat,body:not(.info) #kills,body:not(.info) #mis,body:not(.info) #eng,body:not(.info) #assist,body:not(.info) #systems:not(.inspect):not(.peek){display:none!important}
 #hud #infoBtn{pointer-events:auto;cursor:pointer;display:block;margin-top:5px;padding:6px 11px;color:var(--ink);font:600 12px "Segoe UI",Arial,sans-serif;text-align:left;max-width:230px}
@@ -10027,6 +10030,26 @@ function tabAt(type,d,key){
 }
 const elevAt=(type,d)=>tabAt(type,d,'th');
 
+/* ---------- Munition je Panzer (erste = Standard). v0 m/s, pen0 mm, loss = Verlust je km ---------- */
+const AP_=(name,v0,pen0,loss)=>({typ:'apcbc',name,v0,pen0,loss}),KE_=(name,v0,pen0,loss)=>({name,v0,pen0,loss});
+const MUNITION={
+  leo2a6:[KE_('DM63',1760,720,38),KE_('DM33',1650,560,42)],
+  leo2a8:[KE_('DM63',1760,720,38),KE_('DM53',1750,700,38)],
+  merkava4:[KE_('M322',1705,600,42)],
+  abrams:[KE_('M829A3',1600,720,37),KE_('M829A2',1680,660,39)],
+  t90m:[KE_('3BM59 Swinez-1',1665,590,43),KE_('3BM42 Mango',1700,480,48)],
+  t14:[KE_('3BM60 Swinez-2',1660,620,42),KE_('3BM59 Swinez-1',1665,590,43)],
+  m84as1:[KE_('M87',1650,450,43)],
+  tiger1:[AP_('PzGr 40',930,200,55)],
+  tiger2:[AP_('PzGr 40/43',1130,282,55)]
+};
+const ammoList={};
+for(const type in MUNITION)if(TANKS[type])ammoList[type]=[TANKS[type].round,...MUNITION[type]];
+function chooseAmmo(type,i){
+  const list=ammoList[type];if(!list)return;
+  TANKS[type].round=list[i]||list[0];delete ballTab[type];
+}
+
 /* ---------- Panzer ---------- */
 let tanks=[],player=null,projectiles=[],simT=0;
 const era0=new THREE.Matrix4().makeScale(0,0,0);
@@ -11676,8 +11699,10 @@ function showTank(type){
   }
   hm=shown[type].m;hangar.turn.add(hm.group);hm.group.position.set(0,0,0);
 }
+let ammoRefresh=null;
 function setTank(type){
   cfg.type=type;save();
+  if(ammoRefresh)ammoRefresh();
   showTank(type);
   hangar.contact.scale.set(.55,1.45,1);
   const d=TANKS[type];
@@ -11775,6 +11800,19 @@ function init(){
   const dayUi=()=>{for(const x of day.children){const on=(x.dataset.night==='1')===!!cfg.night;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on));}};
   for(const x of day.children)x.onclick=()=>{cfg.night=x.dataset.night==='1';save();dayUi();};
   dayUi();
+  /* Munitionswahl wie die Zuladung bei den Flugzeugen */
+  cfg.ammo=cfg.ammo||{};
+  for(const type in cfg.ammo)chooseAmmo(type,cfg.ammo[type]);
+  const am=document.createElement('label');am.id='landAmmo';am.innerHTML='Munition <select></select>';
+  $('menuR').insertBefore(am,day);
+  const sel=am.querySelector('select');
+  const ammoUi=()=>{
+    const list=ammoList[cfg.type];am.classList.toggle('leer',!list);if(!list)return;
+    sel.innerHTML=list.map((r,i)=>'<option value="'+i+'">'+r.name+' · '+r.pen0+' mm</option>').join('');
+    sel.value=String(cfg.ammo[cfg.type]||0);
+  };
+  sel.onchange=()=>{cfg.ammo[cfg.type]=+sel.value;chooseAmmo(cfg.type,+sel.value);save();};
+  ammoRefresh=ammoUi;ammoUi();
   for(const t of document.querySelectorAll('[data-tank]'))t.onclick=()=>setTank(t.dataset.tank);
   /* Panzer- und Tarnleiste dürfen seitlich rollen (das Original sperrt sonst jedes Wischen) */
   $('menuL').addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest('#tankRow,#tarnPick'))e.stopPropagation();},{passive:true});
