@@ -1,0 +1,33 @@
+<div id="armorInfo" class="bk"></div>
+<div id="armorLegend" class="bk"></div>
+<div id="lhud" class="hide">
+  <div id="lFlash"></div>
+  <div id="lAim"></div>
+  <div id="lJoy"><div id="lBase"><div id="lKnob"></div></div></div>
+  <div id="lState" class="bk"><canvas id="lTank" width="208" height="208"></canvas><div id="lSpd">0<small>km/h</small></div></div>
+  <div id="lRadarBox"><canvas id="lRadar" width="312" height="312"></canvas></div>
+  <button id="lMenu" aria-label="Menü">≡</button>
+  <div id="lCount"></div>
+  <div id="lHit" class="hide"><div id="lHitTxt"></div></div>
+  <div id="lMsg" class="hide"></div>
+  <div id="lAmmo" class="bk"><span id="lAmmoTxt"></span><i><u id="lAmmoBar"></u></i></div>
+  <div id="lZoom"><div id="lZoomTrack"></div><div id="lZoomKnob"></div><span id="lZoomVal"></span></div>
+  <button id="lRange">ENTF</button>
+  <button id="lRminus" aria-label="Entfernung kleiner">−</button>
+  <button id="lRplus" aria-label="Entfernung größer">+</button>
+  <button id="lSight">VISIER</button>
+  <button id="lNight">NACHT</button>
+  <button id="lFire"><i></i>FEUER</button>
+</div>
+<div id="lPause" class="hide">
+  <div class="panel">
+    <h2>PAUSE</h2>
+    <label>Ton an <input type="checkbox" id="lSound"></label>
+    <label>Empfindlichkeit <input type="range" id="lSens" min="0.3" max="2.5" step="0.1"></label>
+    <label>Y umkehren <input type="checkbox" id="lInvert"></label>
+    <label>Gegner-Stärke <select id="lDiff"><option value="rekrut">Rekrut (leicht)</option><option value="veteran">Veteran (schwer)</option></select></label>
+    <label>Durchschlag-Anzeige <input type="checkbox" id="lShowPen"></label>
+    <label>Grafik <select id="lQual"><option value="low">Niedrig</option><option value="mid">Mittel</option><option value="high">Hoch</option></select></label>
+    <div class="row"><button class="btn big" id="lResume">Weiter</button><button class="btn" id="lHangar">Zum Hangar</button></div>
+  </div>
+</div>

@@ -1,0 +1,104 @@
+/* ---------- Land: Hangar-Reiter ---------- */
+#menuL .fleet #landMode.on{background:#bae6eb;color:#092732}
+#tankRow,#armorBtn,#armorInfo,#armorLegend{display:none}
+body.landtab #tankRow{display:flex;gap:7px;flex-wrap:nowrap;overflow-x:auto;max-width:92vw;scrollbar-width:none;overscroll-behavior:contain;pointer-events:auto;-webkit-overflow-scrolling:touch}
+body.landtab #tankRow .btn{flex:0 0 auto;touch-action:pan-x}
+body:not(.landtab) #tankRow{display:none!important}
+body.landtab #menuL>.row:not(#tankRow),body.landtab #loadButton,body.landtab #startSel,body.landtab #previewDamage{display:none!important}
+body.landtab #armorBtn{display:inline-block}
+#armorInfo{position:fixed;left:calc(env(safe-area-inset-left,0px) + 3vw);top:134px;z-index:11;pointer-events:none;padding:4px 9px;font:400 11px/1.35 'Segoe UI',Arial,sans-serif;color:#f4faff;max-width:250px}
+#armorInfo b{display:block;font-size:13px}
+body.landtab.armor #armorInfo:not(:empty){display:block}
+#armorLegend{position:fixed;left:calc(env(safe-area-inset-left,0px) + 3vw);top:50px;z-index:11;pointer-events:none;padding:5px 9px;font:400 11px/1.45 'Segoe UI',Arial,sans-serif;color:#e7f2f6;grid-template-columns:auto auto;column-gap:12px;white-space:nowrap}
+#armorLegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+body.landtab.armor #armorLegend{display:grid}
+
+/* ---------- Land: Anzeige ---------- */
+#lhud{position:fixed;left:0;top:0;right:0;bottom:0;z-index:6;pointer-events:none;color:#f4faff;font-family:"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000a}
+#lhud *{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#lhud button{pointer-events:auto;font-family:'Oswald',"Segoe UI",Arial,sans-serif;letter-spacing:.06em;color:#fff;cursor:pointer;padding:0;touch-action:none}
+#lJoy{position:absolute;left:0;bottom:0;width:40%;height:62%;pointer-events:auto}
+#lAim{position:absolute;right:0;top:0;width:60%;height:100%;pointer-events:auto}
+#lhud:not(.touch) #lJoy,#lhud:not(.touch) #lAim,#lhud:not(.touch) #lFire,#lhud:not(.touch) #lSight,#lhud:not(.touch) #lRange,#lhud:not(.touch) #lRminus,#lhud:not(.touch) #lRplus,#lhud:not(.touch) #lZoom{display:none}
+#lBase{position:absolute;left:calc(env(safe-area-inset-left) + 30px);bottom:calc(env(safe-area-inset-bottom) + 26px);width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.38)}
+#lKnob{position:absolute;left:35px;top:35px;width:54px;height:54px;border-radius:50%;background:rgba(240,220,150,.6);border:2px solid rgba(255,255,255,.8)}
+#lState{position:absolute;left:calc(env(safe-area-inset-left) + 10px);top:8px;width:112px;padding:4px 4px 5px;text-align:center}
+#lTank{width:104px;height:104px;display:block;margin:0 auto}
+#lSpd{font-size:19px;font-weight:700;line-height:1.1}
+#lSpd small{font-size:10px;font-weight:400;color:#b3cbd8;margin-left:3px}
+#lRadarBox{position:absolute;right:calc(env(safe-area-inset-right) + 8px);top:8px;width:112px;height:112px}
+#lRadar{width:100%;height:100%;display:block}
+#lCount{position:absolute;right:calc(env(safe-area-inset-right) + 10px);top:124px;font-size:12px;text-align:right;color:#dbe8ef}
+#lMenu{position:absolute;right:calc(env(safe-area-inset-right) + 128px);top:8px;width:48px;height:48px;border-radius:50%;background:#07162099;border:1px solid #f1ead880;font:400 22px/44px Arial,sans-serif!important}
+#lAmmo{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 8px);padding:4px 12px;font-size:12px;white-space:nowrap}
+#lAmmo b{font-size:14px;margin-left:8px}
+#lFire{position:absolute;right:calc(env(safe-area-inset-right) + 16px);bottom:calc(env(safe-area-inset-bottom) + 16px);width:98px;height:98px;border-radius:50%;background:rgba(230,70,40,.5);border:3px solid rgba(255,190,170,.85);font-size:18px}
+#lFire i{position:absolute;left:-8px;top:-8px;width:108px;height:108px;border-radius:50%;pointer-events:none;background:conic-gradient(#ffd27a calc(var(--p,1)*360deg),#0006 0);-webkit-mask:radial-gradient(closest-side,transparent 91%,#000 92%);mask:radial-gradient(closest-side,transparent 91%,#000 92%)}
+#lFire.wait{background:rgba(90,60,55,.55);color:#e9d9d3}
+#lSight,#lRange{position:absolute;right:calc(env(safe-area-inset-right) + 132px);width:62px;height:54px;border-radius:12px;background:#102533bb;border:1px solid #fff8;font-size:12px}
+#lRminus,#lRplus{position:absolute;width:48px;height:54px;border-radius:12px;background:#102533bb;border:1px solid #fff8;font-size:26px!important;bottom:calc(env(safe-area-inset-bottom) + 80px);display:none}
+#lRplus{right:calc(env(safe-area-inset-right) + 132px)}
+#lRminus{right:calc(env(safe-area-inset-right) + 184px)}
+#lhud.touch.manual #lRminus,#lhud.touch.manual #lRplus{display:block}
+#lhud.manual #lRange{display:none}
+#lAmmo i{display:block;height:4px;border-radius:2px;background:#ffffff2e;margin-top:3px;overflow:hidden}
+#lAmmo u{display:block;height:100%;width:100%;background:#bae6eb}
+#lNight{position:absolute;right:calc(env(safe-area-inset-right) + 132px);bottom:calc(env(safe-area-inset-bottom) + 144px);width:72px;height:48px;border-radius:12px;background:#102533bb;border:1px solid #fff8;font-size:11px!important;display:none}
+#lhud.sight #lNight{display:block}
+#lhud #lNight.gone{display:none}
+#lNight.on{color:#8dff9c;border-color:currentColor}
+#lhud:not(.touch) #lNight{right:20px;bottom:20px}
+#landDay{display:none}
+body.landtab #landDay{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
+#landDay .btn{min-width:74px}
+#landDay .btn.on{border-color:var(--accent);color:var(--accent)}
+#lSight{bottom:calc(env(safe-area-inset-bottom) + 16px)}
+#lRange{bottom:calc(env(safe-area-inset-bottom) + 80px)}
+#lSight.on{color:#ffc15c;border-color:currentColor}
+#lZoom{position:absolute;right:calc(env(safe-area-inset-right) + 30px);top:148px;bottom:calc(env(safe-area-inset-bottom) + 132px);width:58px;pointer-events:auto;display:none}
+#lhud.touch.sight #lZoom{display:block}
+#lZoomTrack{position:absolute;left:26px;top:0;bottom:0;width:6px;border-radius:3px;background:#fff4;border:1px solid #fff6}
+#lZoomKnob{position:absolute;left:9px;width:40px;height:22px;margin-top:-11px;border-radius:5px;background:rgba(240,220,150,.85);border:1px solid #fff}
+#lZoomVal{position:absolute;right:56px;top:40%;font:600 14px 'Oswald',Arial,sans-serif;white-space:nowrap}
+#lMsg{position:absolute;left:0;right:0;top:63%;text-align:center;font:600 17px 'Oswald',Arial,sans-serif;letter-spacing:.08em;padding:0 160px;color:#ffc675}
+#lMsg.bad{color:#ff6656}
+#lMsg.big{top:30%;font-size:28px;color:#f1e3b0}
+#lHit{position:absolute;left:50%;transform:translateX(-50%);top:6px;width:min(250px,32vw);height:min(150px,34vh);border:1px solid #bfdef366;border-radius:7px}
+#lHitTxt{position:absolute;left:-30px;right:-30px;top:100%;margin-top:3px;text-align:center;font:600 12px/1.35 'Segoe UI',Arial,sans-serif;background:#071622d9;border-radius:6px;padding:3px 6px}
+#lHitTxt b{display:block;font-size:13px}
+#lHitTxt.durchschlag b{color:#8dff9c}#lHitTxt.gestoppt b{color:#ff8a76}#lHitTxt.abpraller b{color:#ffc15c}
+/* im Visier: kleiner und ganz oben, die Zielmitte bleibt frei */
+#lhud.sight #lHit{top:2px;width:min(176px,22vw);height:min(104px,24vh)}
+#lhud.sight #lHitTxt{left:-62px;right:-62px;margin-top:1px;font-size:10px;line-height:1.2;padding:2px 5px}
+#lhud.sight #lHitTxt b{font-size:11px}
+#lFlash{position:absolute;left:0;top:0;right:0;bottom:0;box-shadow:inset 0 0 90px 24px #d22;opacity:0;pointer-events:none}
+#lhud:not(.touch) #lState{width:150px}
+#lhud:not(.touch) #lTank{width:140px;height:140px}
+#lhud:not(.touch) #lRadarBox{width:170px;height:170px;right:14px;top:14px}
+#lhud:not(.touch) #lCount{top:190px}
+#lhud:not(.touch) #lMenu{right:194px}
+#lhud:not(.touch) #lHit{width:300px;height:185px}
+#lhud.sight:not(.touch) #lHit{width:210px;height:130px}
+body.landing #hud,body.landing #touch,body.landing #systems{display:none!important}
+
+/* ---------- Land: Pause ---------- */
+#lPause{position:fixed;left:0;top:0;right:0;bottom:0;z-index:20;background:rgba(5,8,12,.62);display:flex;align-items:center;justify-content:center;color:#e8eef5}
+#lPause .panel{background:#091b29f7;border:1px solid #bfdef32e;border-radius:10px;padding:14px 22px;width:min(430px,94vw);max-height:96vh;overflow:auto}
+#lPause h2{margin:0 0 8px;font:600 24px 'Oswald',Arial,sans-serif;letter-spacing:.12em;color:#f1e3b0}
+#lPause label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0;font-size:15px;min-height:30px}
+#lPause input[type=range]{flex:1;max-width:210px}
+#lPause input[type=checkbox]{width:22px;height:22px}
+#lPause select{padding:5px;background:#142e40;color:#fff;border:1px solid #486376;border-radius:5px}
+#lPause .row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+#lPause .row .btn{min-height:48px;flex:1}
+#lPause p{margin:6px 0 0;font-size:12px;color:#aab6c3;line-height:1.35}
+
+@media(max-height:460px){
+  #lState{width:96px}#lTank{width:88px;height:88px}#lSpd{font-size:16px}
+  #lRadarBox{width:104px;height:104px}#lCount{top:114px}#lMenu{right:calc(env(safe-area-inset-right) + 120px)}
+  #lHit{height:88px;width:min(200px,26vw)}
+  #lhud.sight #lHit{height:62px;width:min(140px,18vw)}#lHitTxt{font-size:11px;line-height:1.25}#lHitTxt b{font-size:12px}#lZoom{top:164px;bottom:122px}
+  body.landtab #menuL>#tankRow{gap:4px;max-width:92vw}
+  body.landtab #tankRow .btn{font-size:11px!important;padding:7px!important}
+}
+@media(max-width:730px){#lAmmo{left:40%;font-size:11px}#lMsg{padding:0 90px;font-size:14px}}
