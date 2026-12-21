@@ -178,7 +178,7 @@ const DRAG=4e-5,ballTab={};
 /* Panzergranate: stumpfer und schwerer gebremst als der Pfeil */
 const isAp=r=>r.typ==='apcbc',dragOf=r=>isAp(r)?1.1e-4:DRAG,kindName=r=>isAp(r)?'Panzergranate':'Pfeil';
 const epochOf=d=>d.epoche||'modern',manualRange=d=>d.laser===false,noStab=d=>d.stab===false;
-const rangeHint=d=>manualRange(d)?(isTouch?'VISIER zum Zielen, − / + stellt die Entfernung':'Umschalt: Visier · Q/E: Entfernung'):(isTouch?'VISIER zum Zielen, ENTF misst':'Umschalt: Visier · E: Entfernung');
+const rangeHint=d=>manualRange(d)?(isTouch?'VISIER · − / + Entfernung':'Umschalt: Visier · Q/E: Entfernung'):(isTouch?'VISIER · ENTF misst':'Umschalt: Visier · E: Entfernung');
 function ballistic(type){
   if(ballTab[type])return ballTab[type];
   const v0=TANKS[type].round.v0,drag=dragOf(TANKS[type].round),tab=[{th:0,t:0}];

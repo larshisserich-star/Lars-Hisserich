@@ -222,6 +222,28 @@ const SCHADEN=(()=>{
   function init(){
     if(bereit)return;bereit=true;
 
+    /* Aussortierte Flugzeuge geben ihren Grafikspeicher frei (sonst wächst er mit jedem Neustart) */
+    const _ensure=ensureWorld;
+    ensureWorld=function(){
+      const r=_ensure.apply(this,arguments),S=world&&world.scene;
+      if(S&&!S.sdFrei){
+        S.sdFrei=true;const weg=S.remove;
+        S.remove=function(...objs){
+          weg.apply(this,objs);
+          const alt=objs.filter(o=>o&&o.isGroup&&o.children.length>4);
+          if(alt.length)setTimeout(()=>{for(const o of alt)if(!o.parent)o.traverse(c=>{if(c.geometry)c.geometry.dispose();});},400);
+          return this;
+        };
+      }
+      return r;
+    };
+
+    const _parked=rebuildParked;
+    rebuildParked=function(type){
+      const alt=airfield.parked;_parked(type);
+      if(alt&&alt!==airfield.parked)alt.traverse(c=>{if(c.geometry)c.geometry.dispose();});
+    };
+
     const _initZones=initZones;
     initZones=function(ac){
       _initZones(ac);

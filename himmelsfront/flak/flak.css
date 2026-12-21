@@ -1,0 +1,10 @@
+/* Flakpanzer (Einsatz Luftabwehr) und Bodenziele im Jet-Test */
+#lhud.flak #lRange,#lhud.flak #lRminus,#lhud.flak #lRplus,#lhud.flak #lHit{display:none!important}
+#lSam{position:absolute;right:calc(env(safe-area-inset-right) + 132px);bottom:calc(env(safe-area-inset-bottom) + 80px);width:62px;height:56px;border-radius:12px;background:#102533cc;border:1px solid #fff8;font-size:11px!important;line-height:1.3;white-space:normal}
+#lSam.ready{color:#1b1406;background:#ffba53;border-color:#ffe0ad}
+#lhud:not(.touch) #lSam{right:20px;bottom:80px;width:110px;height:48px}
+#lAmmo #lHeat{margin-top:3px}
+#lAmmo #lHeat u{width:0}
+#lhud.flak #lAmmo b{margin:0 2px 0 6px}
+#lhud.flak #lCount{line-height:1.4}
+#vGround{color:#ffba53}
