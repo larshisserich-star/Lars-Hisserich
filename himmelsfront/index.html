@@ -130,6 +130,10 @@ body.touch #saveCode,body.touch #homeView,body.touch #previewDamage,body.touch #
 #menu #installTip[hidden]{display:none}
 #menu #installTip button{position:absolute;right:4px;top:4px;padding:2px 7px;font-size:12px}
 @media(pointer:coarse) and (max-height:550px){#menu #menuL{left:3vw;bottom:10px;max-width:96vw}#menu #title,#menu #tools{top:10px}#menu #title{left:3vw}#menu #tools{right:3vw}#menu #menuR{top:54px}#menuL #airName{font-size:18px}#menu #installTip{top:54px;bottom:auto;max-width:190px}}
+body.schild #joyZone{bottom:46px}
+body.schild #joyZone #joyBase{bottom:12px}
+body.schild #bRear{margin-bottom:28px}
+body.schild #lFire,body.schild #lSight,body.schild #lRange,body.schild #lRminus,body.schild #lRplus{margin-bottom:46px}
 /* Aufgeräumte Anzeige: Einzelwerte erst nach Antippen von Info */
 body:not(.info) #hud #stat,body:not(.info) #kills,body:not(.info) #mis,body:not(.info) #eng,body:not(.info) #assist,body:not(.info) #systems:not(.inspect):not(.peek){display:none!important}
 #hud #infoBtn{pointer-events:auto;cursor:pointer;display:block;margin-top:5px;padding:6px 11px;color:var(--ink);font:600 12px "Segoe UI",Arial,sans-serif;text-align:left;max-width:230px}
@@ -3218,6 +3222,8 @@ function updatePlayerControls(dt){
 {
   const standalone=matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches||navigator.standalone===true;
   document.body.classList.toggle('touch',isTouch);
+  // Das Schild des Hosters liegt unten rechts: Knöpfe dort darüber setzen.
+  document.body.classList.toggle('schild',isTouch&&location.hostname.endsWith('.netlify.app'));
   if(isTouch&&!standalone){
     if(/iPhone|iPod/.test(navigator.userAgent))$('installTip').hidden=false;
     else document.addEventListener('click',()=>{const el=document.documentElement;if(el.requestFullscreen&&!document.fullscreenElement)el.requestFullscreen().catch(()=>{});},{once:true});
