@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Firmen-Radar Laubach – Beispiel</title>
+<style>
+:root{--bg:#e6e9ed;--card:#fff;--ink:#212121;--muted:#666;--line:#dcdcdc;--soft:#f4f4f4;--acc:#0b4f8a;--accbg:#e3edf7;--warn:#a64f08;--warnbg:#fbeee2;--dark:#212121;--darkink:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0c0c0c;--card:#1b1b1b;--ink:#f2f2f2;--muted:#a9a9a9;--line:#383838;--soft:#242424;--acc:#8fbbe8;--accbg:#16283a;--warn:#f0a35e;--warnbg:#35261a;--dark:#000;--darkink:#f2f2f2}}
+:root[data-theme=light]{--bg:#e6e9ed;--card:#fff;--ink:#212121;--muted:#666;--line:#dcdcdc;--soft:#f4f4f4;--acc:#0b4f8a;--accbg:#e3edf7;--warn:#a64f08;--warnbg:#fbeee2;--dark:#212121;--darkink:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:12px}
+header{background:var(--dark);color:var(--darkink);border-radius:20px;padding:22px}
+h1{margin:0;font-size:25px}header p{margin:6px 0 0;opacity:.8}
+h2{font-size:18px;margin:24px 4px 8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.kpi,.card,.box{background:var(--card);border-radius:16px;padding:14px 16px}
+.kpi b{display:block;font-size:28px;line-height:1.1}.kpi span,.muted{color:var(--muted);font-size:13px}
+.filt{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}
+button,.btn,select{font:inherit;font-size:13px;font-weight:600;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:7px 12px;cursor:pointer;text-decoration:none;display:inline-block}
+button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.card{margin-bottom:10px}
+.head{display:flex;gap:14px;align-items:flex-start}
+.score{flex:none;width:52px;height:52px;border-radius:12px;background:var(--ink);color:var(--card);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:20px}
+.head h3{margin:0;font-size:17px}.head>div:nth-child(2){flex:1;min-width:0}
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 9px;background:var(--soft);margin:4px 4px 0 0}
+.chip.hot{background:var(--warnbg);color:var(--warn)}.chip.acc{background:var(--accbg);color:var(--acc)}
+.sig{border-left:3px solid var(--warn);padding:4px 0 4px 12px;margin:10px 0}
+a{color:var(--acc)}
+.contact{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+details{margin-top:8px}summary{cursor:pointer;color:var(--acc);font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 inherit;font-family:inherit;background:var(--soft);border-radius:10px;padding:12px}
+.crit{display:grid;grid-template-columns:150px 1fr 34px;gap:8px;align-items:center;font-size:13px}
+.bar{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
+.box.warn{background:var(--warnbg)}
+@media(max-width:560px){.head{flex-wrap:wrap}.head select{margin-left:66px}}
+table{width:100%;overflow-wrap:anywhere;hyphens:auto;border-collapse:collapse;font-size:14px}td,th{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Firmen-Radar Laubach</h1>
+  <p>Beispiel für die Agentur Hartmut Schmidt, Laubach. Welche Firmen in der Nähe haben gerade einen Anlass, über Versicherungen zu sprechen? Stand der Recherche: 23.12.2026.</p>
+</header>
+<div class="kpis" id="kpis"></div>
+<div class="filt" id="filt"></div>
+<div id="list"></div>
+
+<h2>Woran das Radar einen Anlass erkennt</h2>
+<div class="box"><table id="ind"></table></div>
+
+<h2>Wie die Punkte entstehen</h2>
+<div class="box" id="how"></div>
+
+<h2>Vor der Ansprache</h2>
+<div class="box warn">
+  <b>Werbung per E-Mail</b> ist auch an Firmen nur mit vorheriger Einwilligung erlaubt (§ 7 UWG). <b>Anrufe</b> bei Firmen brauchen eine mutmaßliche Einwilligung, also einen sachlichen Grund, warum die Firma den Anruf erwarten kann. Ein <b>Brief</b> ist der sicherste erste Schritt. Die Mailtexte hier sind für die Zeit nach einem Telefonat gedacht. Verschickt wird nichts automatisch.
+</div>
+<p class="muted">Beispiel mit 8 Firmen, keine vollständige Liste. Angaben aus öffentlichen Quellen; „nur Suchtreffer“ heißt: die Seite selbst wurde nicht gelesen, bitte vor dem Kontakt prüfen. Der Bearbeitungsstand wird nur in diesem Browser gespeichert. Kein offizielles Angebot der Allianz.</p>
+</div>
+
+<script>
+/* ===== Stellschrauben ===== */
+const GEW={anlass:.40,groesse:.25,naehe:.15,zeit:.10,beleg:.10};
+const KRIT={anlass:"Stärke des Anlasses",groesse:"Passt zur Agenturgröße",naehe:"Nähe zu Laubach",zeit:"Aktualität",beleg:"Qualität der Belege"};
+const HEISS=70;
+const ABSENDER="Hartmut Schmidt\nAllianz Generalvertretung, Gießener Straße 3, 35321 Laubach";
+const INDIKATOREN=[
+ ["Neubau, Anbau, Umzug","Gebäude, Inhalt, Bauleistung, Ertragsausfall","Lokalpresse, Stadtmitteilungen, Bauausschuss"],
+ ["Große Investition, neue Maschinen","Maschinen, Elektronik, Betriebsunterbrechung","Pressemeldungen der Firma"],
+ ["Stellenanzeigen, neue Leute","Betriebsrente, Betriebs-Kranken, Gruppenunfall","Jobbörse der Arbeitsagentur, Firmenseite"],
+ ["Gründung, Sitzverlegung","Haftpflicht, Inhalt, Rechtsschutz","Handelsregister"],
+ ["Neuer Inhaber, neue Geschäftsführung, Nachfolge","Kompletter Vertrags-Check, Geschäftsführer-Haftung (D&O)","Handelsregister, Lokalpresse"],
+ ["Neues Geschäftsfeld, Zukauf","Haftpflicht anpassen, Produkthaftung","Pressemeldungen, Firmenseite"],
+ ["Neue Fahrzeuge, Fahrer gesucht","Flotte, Transport","Jobbörse, Firmenseite"],
+ ["Solaranlage, eigenes Energiewerk","Photovoltaik, Feuer, Ertragsausfall","Firmenseite, Lokalpresse"],
+ ["Onlineshop, viel IT","Cyber","Firmenseite"]
+];
+/* ===== Daten: Noten 0–100. geprueft=true heißt: Quellseite gelesen ===== */
+const FIRMEN=[
+{id:"greenhill",name:"GreenHill Elektronik GmbH",ort:"Grünberg (ca. 10 km)",was:"Familienbetrieb, Handel mit Halbleitern",adresse:"Bahnhofstraße 17, 35305 Grünberg",tel:"+49 6401 225990",mail:"info@greenhill.de",web:"https://greenhill.de/?page_id=23",person:"Alexander Tischer, Geschäftsführer",
+ noten:{anlass:95,groesse:85,naehe:75,zeit:90,beleg:95},
+ anlass:"Neues Büro- und Geschäftshaus für rund 8 Mio. €. Der Rohbau steht, Einzug im 2. Quartal 2027.",
+ quellen:[["Gießener Anzeiger, 04.10.2026","https://www.giessener-anzeiger.de/lokales/gruenberg-ort848763/greenhill-elektronik-investiert-millionen-euro-in-neues-firmengebaeude-94524282.html",true],["Stadt Grünberg zum Spatenstich","https://www.gruenberg.de/rathaus-buergerservice/aktuelles/aktuelle-mitteilungen/2026/spatenstich-fuer-greenhill-elektronik-gmbh-neues-bauprojekt-staerkt-standort-gruenberg/",true]],
+ bedarf:["Gebäudeversicherung ab Fertigstellung","Inhalt und Elektronik am neuen Standort","Ertragsausfall","Transport und Cyber"],
+ aufhaenger:"Ihr neues Geschäftshaus in der Gießener Straße"},
+{id:"bs",name:"B&S Stagehands GmbH",ort:"Laubach",was:"Event- und Bühnenhelfer für Großveranstaltungen",adresse:"Obergasse 4, 35321 Laubach",tel:"+49 163 5904658",mail:"dispo@bs-stage.de",web:"https://bs-stage.de/",hinweis:"Mobilnummer aus der Stellenanzeige. E-Mail nur Suchtreffer.",person:"Benjamin Huschke (Geschäftsführer laut Register-Portal)",
+ noten:{anlass:80,groesse:90,naehe:100,zeit:85,beleg:80},
+ anlass:"Sucht Event- und Bühnenhelfer (Voll- und Teilzeit, unbefristet). Mehr Personal auf Bühnen heißt mehr Unfall- und Haftungsrisiko.",
+ quellen:[["Stellenanzeige Arbeitsagentur, ca. Ende November 2026","https://www.arbeitsagentur.de/jobsuche/jobdetail/10001-1004073312-S",true],["Sitz und Register (nur Suchtreffer)","https://www.online-handelsregister.de/handelsregisterauszug/he/Giessen/HRB/12699/BS-Stagehands-GmbH",false]],
+ bedarf:["Betriebshaftpflicht","Gruppenunfall","Rechtsschutz","Betriebsrente für die Stammkräfte"],
+ aufhaenger:"Ihre Suche nach neuen Event- und Bühnenhelfern"},
+{id:"furnier",name:"Furnierwerk Laubach GmbH & Co. KG",ort:"Laubach",was:"Buchenfurniere, 65 Beschäftigte, ca. 20.000 Festmeter Holz im Jahr",adresse:"Bürgelweg 8, 35321 Laubach",tel:"+49 6405 9133-0",mail:"info@furnierwerk-laubach.de",web:"https://www.furnierwerk-laubach.de/unternehmen/",person:"Philip Graf Reuttner, Geschäftsführung",
+ noten:{anlass:50,groesse:80,naehe:100,zeit:35,beleg:85},
+ anlass:"Kein frisches Ereignis. Dauerthema: Holzverarbeitung hat ein hohes Feuerrisiko. 2025 meldete Dexion Fernwärme aus Holzresten und nannte dabei das Furnierwerk.",
+ quellen:[["Firmenseite","https://www.furnierwerk-laubach.de/unternehmen/",true],["Dexion-Meldungen, 16.05.2025 (nur Überschrift gelesen)","https://www.dexion.de/Unternehmen/news-presse/News/",false]],
+ bedarf:["Feuer und Betriebsunterbrechung","Maschinen","Betriebsrente und Betriebs-Kranken"],
+ aufhaenger:"Ihr Werk am Bürgelweg und die Absicherung bei Feuer oder Stillstand"},
+{id:"eisenfeller",name:"Baudekoration Eisenfeller GmbH",ort:"Laubach",was:"Maler- und Ausbaubetrieb",adresse:"Philipp-Reis-Straße 6, 35321 Laubach",tel:"+49 6405 90100",mail:"",hinweis:"Kontakt nur Suchtreffer, bitte prüfen.",web:"https://kh-giessen.de/innungen/innung-des-bauhandwerks-giessen/mitglieder-der-innung-des-bauhandwerkes-giessen/?L=0",person:"Andreas Eisenfeller, Geschäftsführer (Register-Portal)",
+ noten:{anlass:50,groesse:90,naehe:100,zeit:65,beleg:35},
+ anlass:"Laut Firmenportal Änderung bei den Gesellschaftern am 30.05.2026. Das kann eine Übergabe sein, muss aber nicht.",
+ quellen:[["Firmenportal (nur Suchtreffer, erst prüfen)","https://www.companyhouse.de/Baudekoration-Eisenfeller-GmbH-Laubach",false]],
+ bedarf:["Vertrags-Check","Betriebshaftpflicht","Fahrzeuge","Altersvorsorge der Inhaber"],
+ aufhaenger:"Ihre betrieblichen Verträge"},
+{id:"dexion",name:"Dexion GmbH",ort:"Laubach",was:"Regal- und Lagertechnik, Teil von Gonvarri",adresse:"Dexionstraße 1, 35321 Laubach",tel:"+49 6405 80555",mail:"",web:"https://www.dexion.de/Unternehmen/news-presse/News/",hinweis:"Nummer des Vertriebs, nicht der Zentrale.",person:"Gerhard Schwager, Geschäftsführer (Telefon ist der Vertrieb)",
+ noten:{anlass:85,groesse:20,naehe:100,zeit:45,beleg:90},
+ anlass:"20 Mio. € Ausbau des Werks Laubach (gemeldet Oktober 2025). Die Firmenverträge laufen bei einem Konzern wohl zentral. Für die Agentur eher über die Belegschaft interessant.",
+ quellen:[["Dexion-Meldung zur Investition","https://www.dexion-austria.at/unternehmen/nachrichten-medien/allgemeine-news/gonvarri-material-handling-investiert-standort-laubach/",true]],
+ bedarf:["Angebote für Beschäftigte (z. B. Berufsunfähigkeit, Zusatzrente)","Betriebs-Kranken, falls noch offen"],
+ aufhaenger:"Vorsorgeangebote für Ihre Beschäftigten in Laubach"},
+{id:"emc",name:"emc² GmbH",ort:"Laubach",was:"Industriepartner, Komponentenmontage",adresse:"Licher Straße 31–33, 35321 Laubach",tel:"+49 6405 5022220",mail:"info@2emc2.de",hinweis:"Kontakt nur Suchtreffer, bitte prüfen.",web:"https://www.2emc2.de/impressum",person:"Marco Wolf, Geschäftsführer",
+ noten:{anlass:20,groesse:85,naehe:100,zeit:20,beleg:40},
+ anlass:"Noch kein Anlass gefunden. Bleibt auf der Beobachtungsliste.",
+ quellen:[["Impressum (nur Suchtreffer)","https://www.2emc2.de/impressum",false]],
+ bedarf:["Betriebshaftpflicht","Inhalt und Maschinen"],aufhaenger:"ein kurzes Kennenlernen als Nachbarbetrieb"},
+{id:"lotz",name:"Lotz Lagertechnik GmbH",ort:"Laubach",was:"Regale, Arbeitsstühle, Schließfächer",adresse:"Philipp-Reis-Straße 20, 35321 Laubach",tel:"+49 6405 91100",mail:"info@lotz-lagertechnik.com",web:"https://www.lotz-lagertechnik.de/",person:"Susan Lotz, Geschäftsführerin",
+ noten:{anlass:20,groesse:85,naehe:100,zeit:20,beleg:75},
+ anlass:"Noch kein Anlass gefunden. Bleibt auf der Beobachtungsliste.",
+ quellen:[["Firmenseite","https://www.lotz-lagertechnik.de/",true]],
+ bedarf:["Betriebshaftpflicht","Inhalt und Lager"],aufhaenger:"ein kurzes Kennenlernen als Nachbarbetrieb"},
+{id:"roemheld",name:"Römheld GmbH Friedrichshütte",ort:"Laubach",was:"Spanntechnik, Gruppe mit rund 500 Beschäftigten",adresse:"Römheldstraße 1–5, 35321 Laubach",tel:"+49 6405 89-0",mail:"info@roemheld.de",hinweis:"Kontakt nur Suchtreffer, bitte prüfen.",web:"https://www.roemheld.de/en/contact",person:"Zentrale",
+ noten:{anlass:20,groesse:15,naehe:100,zeit:20,beleg:40},
+ anlass:"Großbetrieb ohne passenden Anlass. Nicht anrufen.",
+ quellen:[["Kontaktseite (nur Suchtreffer)","https://www.roemheld.de/en/contact",false]],
+ bedarf:[],aufhaenger:""}
+];
+/* ===== Ansicht ===== */
+const STATI=["offen","Brief raus","angerufen","Termin","kein Interesse"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const punkte=f=>Math.round(Object.keys(GEW).reduce((s,k)=>s+GEW[k]*f.noten[k],0));
+let status={};try{status=JSON.parse(localStorage.getItem("firmenradar")||"{}")}catch(e){}
+let filter="alle";
+const brief=f=>`Guten Tag,\n\nder Anlass für mein Schreiben: ${f.aufhaenger}. Meine Agentur sitzt in Laubach, Gießener Straße 3.\n\nVerträge, die einmal gepasst haben, tun das oft nach einiger Zeit nicht mehr. Ich schaue gern 20 Minuten mit Ihnen darauf, vor allem auf: ${f.bedarf.slice(0,2).join(" und ")}.\n\nWenn Sie mögen, rufen Sie mich an oder antworten Sie kurz. Wenn nicht, ist das völlig in Ordnung.\n\nFreundliche Grüße\n${ABSENDER}`;
+const anruf=f=>`„Guten Tag, hier Hartmut Schmidt von der Allianz hier in Laubach. Es geht um ${f.aufhaenger}. Wer kümmert sich bei Ihnen um die Versicherungen?“\n\n„Wann passt es für 20 Minuten bei Ihnen im Haus?“\n\nBei Nein: bedanken, als „kein Interesse“ markieren, nicht wieder anrufen.`;
+function karte(f){const p=punkte(f);return `<div class="card">
+<div class="head"><div class="score">${p}</div><div><h3>${esc(f.name)}</h3><div class="muted">${esc(f.ort)} · ${esc(f.was)}</div>
+${p>=HEISS?'<span class="chip hot">Jetzt ansprechen</span>':''}${f.bedarf.slice(0,3).map(b=>`<span class="chip acc">${esc(b)}</span>`).join("")}</div>
+<select data-id="${f.id}" aria-label="Stand">${STATI.map(s=>`<option${(status[f.id]||"offen")===s?" selected":""}>${s}</option>`).join("")}</select></div>
+<div class="sig">${esc(f.anlass)}<div class="muted">${f.quellen.map(q=>`<a href="${q[1]}" target="_blank" rel="noopener">${esc(q[0])}</a>${q[2]?" ✓":""}`).join(" · ")}</div></div>
+<div class="contact"><a class="btn" href="tel:${f.tel.replace(/[^+\d]/g,"")}">☎ ${esc(f.tel)}</a>${f.mail?`<a class="btn" href="mailto:${f.mail}">✉ ${esc(f.mail)}</a>`:'<span class="muted">keine E-Mail gefunden</span>'}<a class="btn" href="${f.web}" target="_blank" rel="noopener">Quelle Kontakt</a></div>
+<div class="muted">${esc(f.adresse)} · Ansprechpartner: ${esc(f.person)}${f.hinweis?' · <b>'+esc(f.hinweis)+'</b>':''}</div>
+${f.aufhaenger?`<details><summary>Brief und Anruf-Leitfaden</summary><pre>${esc(brief(f))}</pre><button data-copy="${f.id}">Brief kopieren</button><pre>${esc(anruf(f))}</pre></details>`:""}
+<details><summary>Warum ${p} Punkte?</summary>${Object.keys(GEW).map(k=>`<div class="crit"><span>${KRIT[k]} (${Math.round(GEW[k]*100)} %)</span><div class="bar"><i style="width:${f.noten[k]}%"></i></div><b>${f.noten[k]}</b></div>`).join("")}</details></div>`}
+function render(){
+ const all=[...FIRMEN].sort((a,b)=>punkte(b)-punkte(a));
+ $("kpis").innerHTML=[[all.length,"Firmen im Beispiel"],[all.filter(f=>punkte(f)>=HEISS).length,"jetzt ansprechen"],[all.filter(f=>f.quellen.some(q=>q[2])).length,"mit gelesener Quelle"],[Object.values(status).filter(s=>s!=="offen").length,"schon bearbeitet"]].map(k=>`<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span></div>`).join("");
+ $("filt").innerHTML=[["alle","Alle"],["heiss","Jetzt ansprechen"],["ruhig","Beobachten"]].map(x=>`<button data-f="${x[0]}" aria-pressed="${filter===x[0]}">${x[1]}</button>`).join("");
+ $("list").innerHTML=all.filter(f=>filter==="alle"||(filter==="heiss")===(punkte(f)>=HEISS)).map(karte).join("");
+}
+$("ind").innerHTML="<tr><th>Zeichen</th><th>Möglicher Bedarf</th><th>Wo man es findet</th></tr>"+INDIKATOREN.map(r=>"<tr>"+r.map(c=>"<td>"+esc(c)+"</td>").join("")+"</tr>").join("");
+$("how").innerHTML=Object.keys(GEW).map(k=>`${KRIT[k]}: <b>${Math.round(GEW[k]*100)} %</b>`).join(" · ")+`<div class="muted">Die Noten sind eine Einschätzung aus der Recherche. Ab ${HEISS} Punkten: jetzt ansprechen.</div>`;
+document.addEventListener("click",e=>{const t=e.target;
+ if(t.dataset.f){filter=t.dataset.f;render()}
+ if(t.dataset.copy){const txt=brief(FIRMEN.find(f=>f.id===t.dataset.copy));(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>t.textContent="Kopiert",()=>t.textContent="Bitte Text markieren und kopieren")}});
+document.addEventListener("change",e=>{if(e.target.dataset.id){status[e.target.dataset.id]=e.target.value;try{localStorage.setItem("firmenradar",JSON.stringify(status))}catch(x){}render()}});
+render();
+</script>
+</body>
+</html>
