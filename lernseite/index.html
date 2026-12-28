@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Data to Decisions lernen</title>
+<meta name="claude:search" content="Lernseite zur Vorlesung From Data to Decisions. Du liest kurze Zusammenfassungen zu sechs Kapiteln, beantwortest Fragen, lernst Karteikarten, verbindest Begriffe in einer Karte und übst Klausuraufgaben. Die Seite sieht aus wie Textmarker auf Papier, mit gelber Startfläche und vielen Bildern.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Familjen+Grotesk:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="figures.css">
+</head>
+<body>
+<a class="skip" href="#view" data-act="skip">Zum Inhalt springen</a>
+<header class="top">
+  <nav class="nav" aria-label="Bereiche">
+    <a href="#start" data-v="start">Übersicht</a>
+    <a href="#lernen" data-v="lernen">Lernen</a>
+    <a href="#fragen" data-v="fragen">Fragen</a>
+    <a href="#karten" data-v="karten">Karten</a>
+    <a href="#netz" data-v="netz">Zusammenhänge</a>
+    <a href="#klausur" data-v="klausur">Transfer</a>
+    <button type="button" data-act="search-toggle" aria-expanded="false" aria-controls="search">Suchen</button>
+  </nav>
+  <div id="search" class="search" hidden>
+    <label for="q-input">Begriff suchen</label>
+    <input id="q-input" type="search" autocomplete="off" placeholder="zum Beispiel Overfitting">
+    <div id="q-results"></div>
+  </div>
+</header>
+<main id="view" tabindex="-1"></main>
+<footer class="foot">
+  <p id="sync" role="status"></p>
+  <div id="reset"></div>
+</footer>
+<script src="content.js"></script>
+<script src="figures.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
